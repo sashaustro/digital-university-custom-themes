@@ -1,4 +1,11 @@
-/* Digital University Studio: App Shell (Sidebar, Topbar, Command Palette, Mobile Drawer) */
+/* Digital University Studio: Complete App Shell (Grouped Sidebar, Rail, Topbar, Modals, Login) */
+
+html[data-du-enabled="true"] main.flex-shrink-0 {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow: visible !important;
+  background-color: transparent !important;
+}
 
 html[data-du-enabled="true"] main.flex-shrink-0 > .container {
   max-width: 100% !important;
@@ -11,9 +18,12 @@ html[data-du-enabled="true"] .site-index {
   display: block !important;
   width: 100% !important;
   min-height: 100dvh !important;
+  background-color: transparent !important;
 }
 
-/* Fixed Sidebar */
+/* ==========================================================================
+   Fixed Architectural Sidebar & Collapsible Rail
+   ========================================================================== */
 html[data-du-enabled="true"] .menu-aside {
   position: fixed !important;
   top: 0 !important;
@@ -27,22 +37,45 @@ html[data-du-enabled="true"] .menu-aside {
   display: flex !important;
   flex-direction: column !important;
   padding: 12px 10px !important;
-  transition: width 200ms var(--du-ease), transform 200ms var(--du-ease);
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transition: width 220ms var(--du-ease), transform 220ms var(--du-ease);
 }
 
 html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
   width: var(--du-sidebar-rail) !important;
+  padding: 12px 8px !important;
+}
+
+html[data-du-enabled="true"] .menu-aside > .menu-aside__inner {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 8px;
+}
+
+/* Hide raw host logo when custom brand header is mounted */
+html[data-du-enabled="true"] .menu-aside .logo-container {
+  display: none !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .du-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 4px 10px;
+  border-bottom: 1px solid var(--du-sidebar-divider);
 }
 
 html[data-du-enabled="true"] .menu-aside .du-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 8px 12px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--du-sidebar-divider);
-  text-decoration: none;
-  color: var(--du-sidebar-ink);
+  min-width: 0;
+  text-decoration: none !important;
+  color: var(--du-sidebar-ink) !important;
 }
 
 html[data-du-enabled="true"] .menu-aside .du-brand__text {
@@ -52,43 +85,116 @@ html[data-du-enabled="true"] .menu-aside .du-brand__text {
 }
 
 html[data-du-enabled="true"] .menu-aside .du-brand__uni {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   line-height: 1.2;
+  color: var(--du-sidebar-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 html[data-du-enabled="true"] .menu-aside .du-brand__sub {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--du-sidebar-muted);
 }
 
+html[data-du-enabled="true"] .menu-aside .du-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--du-sidebar-divider);
+  background: var(--du-sidebar-surface);
+  color: var(--du-sidebar-ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, transform 180ms ease;
+}
+
+html[data-du-enabled="true"] .menu-aside .du-rail-btn:hover {
+  background: var(--du-sidebar-hover);
+}
+
 html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand__text {
+  display: none !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand-row {
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-rail-btn svg {
+  transform: rotate(180deg);
+}
+
+/* Grouped Navigation */
+html[data-du-enabled="true"] .menu-aside .menu {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 2px 0 !important;
+  scrollbar-width: thin;
+}
+
+.du-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.du-nav-group__label {
+  padding: 4px 10px 2px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--du-sidebar-muted);
+  white-space: nowrap;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-nav-group__label {
   display: none;
 }
 
-html[data-du-enabled="true"] .menu-aside .menu {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 html[data-du-enabled="true"] .menu-aside .menu-link {
+  position: relative;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
-  min-height: 38px;
-  padding: 8px 10px !important;
+  min-height: 38px !important;
+  padding: 7px 10px !important;
   border-radius: var(--du-radius-control) !important;
+  background: transparent !important;
   color: var(--du-sidebar-ink) !important;
   text-decoration: none !important;
   font-size: 0.84rem !important;
   font-weight: 500 !important;
-  transition: background-color 140ms ease;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu-link svg,
+html[data-du-enabled="true"] .menu-aside .menu-link .du-nav-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.88;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu-link img {
+  display: none !important;
 }
 
 html[data-du-enabled="true"] .menu-aside .menu-link:hover {
@@ -97,17 +203,81 @@ html[data-du-enabled="true"] .menu-aside .menu-link:hover {
 
 html[data-du-enabled="true"] .menu-aside .menu-link.active {
   background: var(--du-sidebar-active-bg) !important;
+  color: var(--du-sidebar-ink) !important;
   font-weight: 700 !important;
-  border-left: 3px solid var(--du-orange);
 }
 
-/* Main Content Area */
+html[data-du-enabled="true"] .menu-aside .menu-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--du-orange);
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link {
+  justify-content: center !important;
+  padding: 8px !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link .du-nav-label {
+  display: none !important;
+}
+
+/* Sidebar User Card & Footer */
+html[data-du-enabled="true"] .menu-aside .user-card,
+html[data-du-enabled="true"] .menu-aside .bottom-menu {
+  margin-top: auto !important;
+  padding: 10px 8px 4px !important;
+  border-top: 1px solid var(--du-sidebar-divider) !important;
+  background: transparent !important;
+  color: var(--du-sidebar-ink) !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .user-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: var(--du-sidebar-surface) !important;
+  padding: 8px 10px !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .user-card img.student-image {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  flex-shrink: 0;
+}
+
+html[data-du-enabled="true"] .menu-aside .user-card * {
+  color: var(--du-sidebar-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card {
+  justify-content: center !important;
+  padding: 6px !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card > :not(img):not(.du-avatar) {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Main Content & Sticky Topbar
+   ========================================================================== */
 html[data-du-enabled="true"] .site-index .site-content {
-  margin-left: var(--du-sidebar-width) !important;
-  padding: 0 var(--du-content-pad) 40px !important;
+  margin: 0 0 0 var(--du-sidebar-width) !important;
+  padding: 0 var(--du-content-pad) 44px !important;
   min-height: 100dvh;
+  border-radius: 0 !important;
   color: var(--du-ink) !important;
-  transition: margin-left 200ms var(--du-ease);
+  overflow: visible !important;
+  transition: margin-left 220ms var(--du-ease);
 }
 
 html[data-du-enabled="true"][data-du-sidebar="collapsed"] .site-index .site-content {
@@ -119,14 +289,15 @@ html[data-du-enabled="true"] .site-index .site-content > :not(.du-topbar) {
   margin-left: auto;
   margin-right: auto;
   box-sizing: border-box;
+  min-width: 0;
 }
 
-html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#schedule)) {
+html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#schedule)),
+html[data-du-enabled="true"] .site-index .site-content :has(#schedule) {
   max-width: 100% !important;
   overflow: visible !important;
 }
 
-/* Topbar */
 .du-topbar {
   position: sticky;
   top: 0;
@@ -136,7 +307,7 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
   justify-content: space-between;
   gap: 12px;
   min-height: var(--du-topbar-height);
-  margin: 0 calc(var(--du-content-pad) * -1) 18px;
+  margin: 0 calc(var(--du-content-pad) * -1) 20px;
   padding: 8px var(--du-content-pad);
   background: var(--du-surface);
   border-bottom: 1px solid var(--du-border);
@@ -152,7 +323,7 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
 
 .du-page-title {
   margin: 0;
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
   font-weight: 800;
   color: var(--du-ink);
   white-space: nowrap;
@@ -204,7 +375,9 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
   color: var(--du-ink-secondary);
 }
 
-/* Command Palette */
+/* ==========================================================================
+   Command Palette, Modals & Login Screen
+   ========================================================================== */
 .du-cmd-backdrop {
   position: fixed;
   inset: 0;
@@ -270,6 +443,55 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
   color: var(--du-blue);
 }
 
+/* Bootstrap Modals themed cleanly */
+html[data-du-enabled="true"] .modal-content {
+  background: var(--du-surface-solid) !important;
+  color: var(--du-ink) !important;
+  border: 1px solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+}
+
+html[data-du-enabled="true"] .modal-header,
+html[data-du-enabled="true"] .modal-footer {
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] .btn-close {
+  filter: invert(0.5);
+}
+
+/* Login Page */
+html[data-du-enabled="true"] .site-login {
+  min-height: 100dvh;
+  display: grid !important;
+  place-items: center !important;
+  padding: 24px !important;
+}
+
+html[data-du-enabled="true"] .site-login .login-form {
+  width: min(440px, 100%) !important;
+  padding: 28px !important;
+  background: var(--du-surface) !important;
+  border: 1px solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-shadow-float) !important;
+}
+
+html[data-du-enabled="true"] .site-login .login-form .submit-button button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--du-radius-control) !important;
+  background-color: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .site-login .login-form .submit-button button:hover {
+  background-color: var(--du-blue-hover) !important;
+}
+
 /* Soft navigation progress bar */
 .du-progress {
   position: fixed;
@@ -296,17 +518,32 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
 .du-progress[data-state="loading"] .du-progress__bar { transform: scaleX(0.75); }
 .du-progress[data-state="done"] .du-progress__bar { transform: scaleX(1); }
 
-/* Mobile drawer */
+/* Mobile Drawer & Backdrop */
 .du-mobile-menu-btn { display: none; }
+.du-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(8, 12, 22, 0.5);
+  display: none;
+}
 
 @media (max-width: 1024px) {
   .du-mobile-menu-btn { display: inline-flex; }
-  html[data-du-enabled="true"] .menu-aside {
+  html[data-du-enabled="true"][data-du-mobile-nav="open"] .du-mobile-backdrop { display: block; }
+  html[data-du-enabled="true"] .menu-aside,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
     transform: translateX(-104%);
     width: min(280px, 84vw) !important;
+    padding: 12px 10px !important;
   }
   html[data-du-enabled="true"][data-du-mobile-nav="open"] .menu-aside {
     transform: translateX(0);
+  }
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand__text,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-nav-group__label,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link .du-nav-label {
+    display: inline !important;
   }
   html[data-du-enabled="true"] .site-index .site-content,
   html[data-du-enabled="true"][data-du-sidebar="collapsed"] .site-index .site-content {
@@ -314,4 +551,5 @@ html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#sc
     padding: 0 14px 32px !important;
   }
   .du-topbar { margin: 0 -14px 14px; padding: 8px 14px; }
+  .du-top-btn__kbd { display: none; }
 }

@@ -1,32 +1,79 @@
-/* Digital University Studio: Cabinet Pages (Schedule, Individual Plan, Session, Forms) */
+/* Digital University Studio: All Cabinet Pages (Schedule, Plan, Session, Electives, Fee, Forms) */
 
-/* Unified Buttons & Cards */
-html[data-du-enabled="true"] .site-content :is(.btn-primary, .btn-strong-blue, .btn-mandarine) {
+/* ==========================================================================
+   1. GLOBAL CONTROLS, FORMS, TABLES & CARDS
+   ========================================================================== */
+html[data-du-enabled="true"] .site-content :is(.btn-primary, .btn-strong-blue, .btn-mandarine),
+html[data-du-enabled="true"] .centered-message .btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
   background-color: var(--du-blue-deep) !important;
   border: 1px solid var(--du-blue-deep) !important;
   color: var(--du-on-accent, #FFFFFF) !important;
   border-radius: var(--du-radius-control) !important;
   font-weight: 600 !important;
   min-height: 38px;
+  padding: 7px 15px !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
 }
 
-html[data-du-enabled="true"] .site-content :is(.btn-primary, .btn-strong-blue, .btn-mandarine):hover {
+html[data-du-enabled="true"] .site-content :is(.btn-primary, .btn-strong-blue, .btn-mandarine):hover,
+html[data-du-enabled="true"] .centered-message .btn-primary:hover {
   background-color: var(--du-blue-hover) !important;
   border-color: var(--du-blue-hover) !important;
 }
 
-html[data-du-enabled="true"] .site-content :is(.card, .alert, .point-item, .sfee-summary) {
+html[data-du-enabled="true"] .site-content :is(.btn-outline-primary, .btn-outline-secondary, .btn-light, .btn-secondary) {
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border-control) !important;
+  color: var(--du-ink) !important;
+  border-radius: var(--du-radius-control) !important;
+  font-weight: 600 !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(.btn-outline-primary, .btn-outline-secondary, .btn-light, .btn-secondary):hover {
+  border-color: var(--du-blue) !important;
+  background: var(--du-surface-hover) !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(input.form-control, select.form-select, textarea.form-control, .form-control, .form-select) {
+  background-color: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border-control) !important;
+  color: var(--du-ink) !important;
+  border-radius: var(--du-radius-control) !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(.form-control, .form-select):focus {
+  border-color: var(--du-blue) !important;
+  box-shadow: 0 0 0 3px var(--du-blue-ring) !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(.card, .alert, .point-item, .sfee-summary, .er-section, .inp-student .inp-ack-banner, .inp-student .inp-header-grid, .inp-student .inp-schedule, .inp-student .inp-table-wrap) {
   background: var(--du-surface) !important;
-  border-color: var(--du-border) !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
   border-radius: var(--du-radius-panel) !important;
   color: var(--du-ink) !important;
 }
 
-/* Schedule Grid & Toggleable Inline Time Column */
+html[data-du-enabled="true"] .site-content a {
+  color: var(--du-blue);
+}
+
+html[data-du-enabled="true"] .site-content .text-muted,
+html[data-du-enabled="true"] .site-content .form-text {
+  color: var(--du-ink-secondary) !important;
+}
+
+/* ==========================================================================
+   2. SCHEDULE (/student/schedule): Full-Width Grid, Inline Time, Badges, List
+   ========================================================================== */
 html[data-du-enabled="true"][data-du-time-format="inline"] { --du-time-col: 76px; }
 
 html[data-du-enabled="true"] #schedule,
-html[data-du-enabled="true"] #schedule :is(.container, .tab-content, .schedule-week-pane, .schedule-wrapper) {
+html[data-du-enabled="true"] #schedule :is(.container, .container-lg, .container-xl, .container-xxl, .tab-content, .schedule-week-pane, .schedule-wrapper) {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -47,6 +94,31 @@ html[data-du-enabled="true"] #schedule .nav-container {
   border-radius: var(--du-radius-panel) !important;
 }
 
+html[data-du-enabled="true"] #schedule .table-list {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] #schedule .table-list-btn {
+  min-height: 34px;
+  padding: 0 12px !important;
+  border-radius: var(--du-radius-tag) !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--du-ink-secondary) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] #schedule .table-list-btn.active {
+  background: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
 html[data-du-enabled="true"] #schedule .schedule-wrapper {
   background: var(--du-surface) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
@@ -57,36 +129,88 @@ html[data-du-enabled="true"] #schedule .schedule-wrapper {
 html[data-du-enabled="true"] #schedule .schedule-grid {
   display: grid !important;
   width: 100% !important;
-  min-width: 920px !important;
-  grid-template-columns: var(--du-time-col, 52px) repeat(7, minmax(128px, 1fr)) !important;
+  min-width: 960px !important;
+  grid-template-columns: var(--du-time-col, 52px) repeat(7, minmax(130px, 1fr)) !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-sunday .schedule-grid {
+  min-width: 840px !important;
+  grid-template-columns: var(--du-time-col, 52px) repeat(6, minmax(134px, 1fr)) !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row > :nth-child(8),
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-row > :nth-child(8) {
+  display: none !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-weekend .schedule-grid {
+  min-width: 720px !important;
+  grid-template-columns: var(--du-time-col, 52px) repeat(5, minmax(138px, 1fr)) !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row > :nth-child(7),
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row > :nth-child(7),
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row > :nth-child(8),
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row > :nth-child(8) {
+  display: none !important;
+}
+
+html[data-du-enabled="true"] #schedule .grid-header-row .grid-cell {
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  border-bottom: 1px solid var(--du-border) !important;
+  border-left: 1px solid var(--du-border) !important;
+  padding: 10px 8px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
 }
 
 html[data-du-enabled="true"] #schedule .grid-header-row .grid-cell.bg-strong-blue,
+html[data-du-enabled="true"] #schedule .grid-header-row .grid-cell.active,
 html[data-du-enabled="true"] #schedule .grid-header-row .grid-cell.current-day {
   background-color: var(--du-blue-deep) !important;
   color: var(--du-on-accent, #FFFFFF) !important;
   box-shadow: inset 0 -3px 0 var(--du-orange) !important;
 }
 
+html[data-du-enabled="true"] #schedule .grid-header-row .grid-cell.current-day span {
+  color: var(--du-on-accent, #FFFFFF) !important;
+  opacity: 0.88;
+}
+
 html[data-du-enabled="true"] #schedule .grid-row > .grid-cell {
   border-left: 1px solid var(--du-border) !important;
+  border-bottom: 1px solid var(--du-border) !important;
   padding: 7px !important;
   background: transparent !important;
 }
 
-html[data-du-enabled="true"] #schedule .pair-card {
+html[data-du-enabled="true"] #schedule .grid-row > .grid-cell:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  border-left: none !important;
+  background: var(--du-surface-subtle) !important;
+  padding: 4px !important;
+}
+
+html[data-du-enabled="true"] #schedule .pair-card,
+html[data-du-enabled="true"] #schedule .schedule-list-content-pair {
   background: var(--du-surface) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   border-radius: var(--du-radius-control) !important;
   color: var(--du-ink) !important;
   padding: 9px 10px !important;
+  font-size: 0.8rem !important;
+  line-height: 1.4 !important;
+  box-shadow: none !important;
 }
 
 html[data-du-enabled="true"] #schedule .pair-card:hover {
   border-color: var(--du-blue) !important;
 }
 
-/* WCAG AA verified schedule badges */
+/* Schedule Badges (WCAG AA >= 4.5:1) */
 html[data-du-enabled="true"] #schedule .pair-card .card-top-badge > :is(.bg-danger, .text-bg-danger, .badge-danger, .selective-badge, :first-child) {
   background: var(--du-badge-selective, var(--du-red)) !important;
   color: var(--du-badge-selective-ink, #FFFFFF) !important;
@@ -120,7 +244,7 @@ html[data-du-enabled="true"] #schedule .badge-purple {
   border-radius: var(--du-radius-tag) !important;
 }
 
-/* Inline time column */
+/* Inline Time Column */
 html[data-du-enabled="true"] #schedule .du-time-inline {
   display: none;
   flex-direction: column;
@@ -136,19 +260,23 @@ html[data-du-enabled="true"][data-du-time-format="inline"] #schedule .du-time-ce
 html[data-du-enabled="true"][data-du-time-format="inline"] #schedule .du-time-cell-ready .du-time-inline { display: flex !important; }
 
 .du-time-inline__start { font-size: 0.84rem; font-weight: 700; color: var(--du-ink); }
-.du-time-inline__end { font-size: 0.82rem; font-weight: 600; color: var(--du-ink-secondary); }
+.du-time-inline__end { font-size: 0.8rem; font-weight: 600; color: var(--du-ink-secondary); }
 .du-time-inline__line { width: 1px; flex: 1 1 12px; min-height: 12px; border-left: 1px dashed var(--du-border-control); }
 
 .du-time-mode-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 8px;
   border-radius: var(--du-radius-tag);
-  border: 1px solid var(--du-border);
-  background: var(--du-surface-subtle);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--du-ink-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -158,10 +286,120 @@ html[data-du-enabled="true"][data-du-time-format="inline"] #schedule .du-time-ce
   color: var(--du-blue);
 }
 
-/* Individual Plan & Session Schedule */
+/* ==========================================================================
+   3. SESSION GRADES (/student/session) & SESSION SCHEDULE (/student/session-schedule)
+   ========================================================================== */
+html[data-du-enabled="true"] .session-block #pointsContainer {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+html[data-du-enabled="true"] .session-block .point-item {
+  padding: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html[data-du-enabled="true"] .session-block .point-item:hover {
+  border-color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .session-block .semester-button {
+  background-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  border-radius: var(--du-radius-control) !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   4. INDIVIDUAL PLAN (/student/individual-plan) & GPA TOOLS
+   ========================================================================== */
+.du-gpa-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: var(--du-radius-panel);
+  border: var(--du-border-w) solid var(--du-border);
+  background: var(--du-surface);
+}
+
+.du-gpa-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--du-radius-control);
+  background: var(--du-surface-subtle);
+  border: 1px solid var(--du-border);
+}
+
+.du-gpa-stat__label { font-size: 0.72rem; font-weight: 600; color: var(--du-ink-secondary); }
+.du-gpa-stat__val { font-size: 1.25rem; font-weight: 800; color: var(--du-ink); font-variant-numeric: tabular-nums; }
+.du-gpa-stat__val--accent { color: var(--du-blue); }
+
+.du-plan-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--du-radius-panel);
+  border: var(--du-border-w) solid var(--du-border);
+  background: var(--du-surface);
+}
+
+.du-plan-search {
+  flex: 1 1 220px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-border-control);
+  background: var(--du-surface-subtle);
+  color: var(--du-ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.du-plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.du-plan-chip {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--du-radius-tag);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface-subtle);
+  color: var(--du-ink-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.du-plan-chip[aria-pressed="true"] {
+  background: var(--du-blue-deep);
+  border-color: var(--du-blue-deep);
+  color: var(--du-on-accent, #FFFFFF);
+}
+
+/* Individual Plan & Session Schedule Tables */
+html[data-du-enabled="true"] .inp-student .inp-table-wrap,
+html[data-du-enabled="true"] .student-session-schedule {
+  overflow-x: auto !important;
+}
+
 html[data-du-enabled="true"] .inp-student table,
 html[data-du-enabled="true"] .student-session-schedule table {
   width: 100% !important;
+  min-width: 720px;
   border-collapse: collapse !important;
   background: var(--du-surface) !important;
   color: var(--du-ink) !important;
@@ -173,6 +411,7 @@ html[data-du-enabled="true"] .student-session-schedule table thead th {
   color: var(--du-sidebar-ink, #FFFFFF) !important;
   border-color: var(--du-sidebar-divider) !important;
   padding: 9px 10px !important;
+  font-weight: 700 !important;
 }
 
 html[data-du-enabled="true"] .inp-student table tbody td,
@@ -181,6 +420,7 @@ html[data-du-enabled="true"] .student-session-schedule table tbody td {
   color: var(--du-ink) !important;
   border-color: var(--du-border) !important;
   padding: 9px 10px !important;
+  vertical-align: middle !important;
 }
 
 html[data-du-enabled="true"] .inp-student table tbody tr:nth-child(even) td,
@@ -193,14 +433,51 @@ html[data-du-enabled="true"] .student-session-schedule table tbody tr:hover td {
   background: var(--du-surface-hover) !important;
 }
 
+html[data-du-enabled="true"] .inp-student table tbody tr.inp-block-row td,
+html[data-du-enabled="true"] .inp-student table tbody tr.inp-total-row td {
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  font-weight: 700 !important;
+}
+
 html[data-du-enabled="true"] .inp-student table tbody tr.inp-row--fail td {
   background: var(--du-red-soft) !important;
   color: var(--du-red-ink) !important;
 }
+
+html[data-du-enabled="true"] .inp-student table tbody td [data-du-grade-tier="high"] { color: var(--du-green-ink) !important; font-weight: 700 !important; }
+html[data-du-enabled="true"] .inp-student table tbody td [data-du-grade-tier="good"] { color: var(--du-blue) !important; font-weight: 700 !important; }
+html[data-du-enabled="true"] .inp-student table tbody td [data-du-grade-tier="mid"] { color: var(--du-orange-ink) !important; font-weight: 700 !important; }
+html[data-du-enabled="true"] .inp-student table tbody td [data-du-grade-tier="fail"] { color: var(--du-red-ink) !important; font-weight: 700 !important; }
 
 html[data-du-enabled="true"] .inp-student table tbody td :is(small, .text-muted, .muted),
 html[data-du-enabled="true"] .student-session-schedule table tbody td :is(small, .text-muted, .muted) {
   color: var(--du-ink-secondary) !important;
 }
 
+html[data-du-enabled="true"] .student-session-schedule table tbody td :is(div, p, strong, b, span):not(.badge):not([class*="badge"]) {
+  color: var(--du-ink) !important;
+}
+
 html[data-du-enabled="true"] .inp-student .du-plan-row-hidden { display: none !important; }
+
+/* ==========================================================================
+   5. ELECTIVES, PROFILE, ACKNOWLEDGEMENT & FEE PAGES
+   ========================================================================== */
+html[data-du-enabled="true"] .ack .ack-stats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 18px !important;
+}
+
+html[data-du-enabled="true"] .personal-info .card,
+html[data-du-enabled="true"] .sfee-summary {
+  padding: 18px !important;
+}
+
+@media (max-width: 768px) {
+  html[data-du-enabled="true"] .session-block #pointsContainer {
+    grid-template-columns: 1fr !important;
+  }
+}
