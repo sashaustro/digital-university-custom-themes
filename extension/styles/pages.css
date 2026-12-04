@@ -224,27 +224,44 @@ html[data-du-enabled="true"] #schedule .schedule-grid {
   flex-direction: column !important;
   width: 100% !important;
   min-width: 960px !important;
+  gap: 0 !important;
+  row-gap: 0 !important;
   background: var(--du-surface) !important;
 }
 
-html[data-du-enabled="true"] #schedule .grid-header-row,
+/* Host DOM: .grid-header-row has 7 day cells (no time cell); .grid-row has 8 cells (time + 7 days) */
+html[data-du-enabled="true"] #schedule .grid-header-row {
+  display: grid !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding-left: var(--du-time-col, 52px) !important;
+  grid-template-columns: repeat(7, minmax(130px, 1fr)) !important;
+  background: var(--du-surface-subtle) !important;
+  margin: 0 !important;
+}
+
 html[data-du-enabled="true"] #schedule .grid-row {
   display: grid !important;
   width: 100% !important;
   grid-template-columns: var(--du-time-col, 52px) repeat(7, minmax(130px, 1fr)) !important;
-  background: transparent !important;
+  background: var(--du-surface) !important;
+  margin: 0 !important;
+  gap: 0 !important;
 }
 
 html[data-du-enabled="true"] #schedule .du-hide-sunday .schedule-grid {
   min-width: 840px !important;
 }
 
-html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row,
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row {
+  grid-template-columns: repeat(6, minmax(134px, 1fr)) !important;
+}
+
 html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-row {
   grid-template-columns: var(--du-time-col, 52px) repeat(6, minmax(134px, 1fr)) !important;
 }
 
-html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row > :nth-child(8),
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row > :nth-child(7),
 html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-row > :nth-child(8) {
   display: none !important;
 }
@@ -253,14 +270,17 @@ html[data-du-enabled="true"] #schedule .du-hide-weekend .schedule-grid {
   min-width: 720px !important;
 }
 
-html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row,
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row {
+  grid-template-columns: repeat(5, minmax(138px, 1fr)) !important;
+}
+
 html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row {
   grid-template-columns: var(--du-time-col, 52px) repeat(5, minmax(138px, 1fr)) !important;
 }
 
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row > :nth-child(6),
 html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row > :nth-child(7),
 html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row > :nth-child(7),
-html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row > :nth-child(8),
 html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row > :nth-child(8) {
   display: none !important;
 }
@@ -303,6 +323,33 @@ html[data-du-enabled="true"] #schedule .grid-row > .grid-cell:first-child {
   border-left: none !important;
   background: var(--du-surface-subtle) !important;
   padding: 4px !important;
+}
+
+html[data-du-enabled="true"] #schedule .grid-row > .grid-cell:first-child > div,
+html[data-du-enabled="true"] #schedule .du-time-orig > div {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--du-ink) !important;
+}
+
+.du-time-inline__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 5px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.du-time-inline__clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--du-ink-secondary);
 }
 
 /* Schedule List View (no white time blocks) */

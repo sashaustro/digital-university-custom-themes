@@ -15,7 +15,12 @@
     doc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
     profile: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     lock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-    rail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>'
+    rail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="14.5" r="1.4" fill="currentColor"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
   };
 
   const classifyLink = (href) => {
@@ -173,14 +178,13 @@
       const studioBtn = document.createElement('button');
       studioBtn.type = 'button';
       studioBtn.className = 'du-top-btn du-top-btn--accent';
-      studioBtn.textContent = 'Студія тем';
+      studioBtn.innerHTML = `${NAV_ICONS.palette}<span>Студія тем</span>`;
       studioBtn.addEventListener('click', () => window.__DU_STUDIO__?.toggle?.());
 
       const themeBtn = document.createElement('button');
       themeBtn.type = 'button';
       themeBtn.className = 'du-top-btn';
       themeBtn.id = 'du-theme-toggle';
-      themeBtn.textContent = 'Тема';
       themeBtn.setAttribute('aria-label', 'Перемкнути світлу або темну тему');
       themeBtn.addEventListener('click', () => {
         if (!P || !T?.computeTogglePatch) return;
@@ -224,16 +228,13 @@
     const searchBtn = document.getElementById('du-search-trigger');
     if (searchBtn) {
       const lbl = getShortcutLabel();
-      searchBtn.textContent = '';
-      const span = document.createElement('span');
-      span.textContent = 'Пошук';
-      searchBtn.appendChild(span);
-      if (lbl) {
-        const kbd = document.createElement('kbd');
-        kbd.className = 'du-top-btn__kbd';
-        kbd.textContent = lbl;
-        searchBtn.appendChild(kbd);
-      }
+      searchBtn.innerHTML = `${NAV_ICONS.search}<span>Пошук</span>${lbl ? `<kbd class="du-top-btn__kbd">${lbl}</kbd>` : ''}`;
+    }
+    const themeBtn = document.getElementById('du-theme-toggle');
+    if (themeBtn) {
+      const isDark = document.documentElement.getAttribute('data-du-theme') === 'dark';
+      themeBtn.innerHTML = isDark ? NAV_ICONS.sun : NAV_ICONS.moon;
+      themeBtn.title = isDark ? 'Перемкнути на світлу тему' : 'Перемкнути на темну тему';
     }
   };
 
@@ -377,8 +378,22 @@
 
     sched.querySelectorAll('.grid-row > .grid-cell:first-child').forEach((cell) => {
       if (cell.classList.contains('du-time-cell-ready')) return;
-      const times = (cell.textContent || '').match(/\b\d{1,2}[:.]\d{2}\b/g);
-      if (!times || times.length < 2) return;
+      const raw = cell.textContent || '';
+      let startStr = '';
+      let endStr = '';
+      const colonTimes = raw.match(/\b\d{1,2}[:.]\d{2}\b/g);
+      if (colonTimes && colonTimes.length >= 2) {
+        startStr = colonTimes[0].replace('.', ':');
+        endStr = colonTimes[1].replace('.', ':');
+      } else {
+        const parts = raw.match(/\b\d{2}\b/g);
+        if (parts && parts.length >= 4) {
+          startStr = `${parts[0]}:${parts[1]}`;
+          endStr = `${parts[2]}:${parts[3]}`;
+        }
+      }
+      if (!startStr || !endStr) return;
+
       const orig = document.createElement('div');
       orig.className = 'du-time-orig';
       while (cell.firstChild) orig.appendChild(cell.firstChild);
@@ -387,13 +402,21 @@
       inline.className = 'du-time-inline';
       const s = document.createElement('span');
       s.className = 'du-time-inline__start';
-      s.textContent = times[0].replace('.', ':');
-      const line = document.createElement('span');
-      line.className = 'du-time-inline__line';
+      s.textContent = startStr;
+      const mid = document.createElement('span');
+      mid.className = 'du-time-inline__mid';
+      const l1 = document.createElement('span');
+      l1.className = 'du-time-inline__line';
+      const clk = document.createElement('span');
+      clk.className = 'du-time-inline__clock';
+      clk.innerHTML = NAV_ICONS.clock;
+      const l2 = document.createElement('span');
+      l2.className = 'du-time-inline__line';
+      mid.append(l1, clk, l2);
       const e = document.createElement('span');
       e.className = 'du-time-inline__end';
-      e.textContent = times[1].replace('.', ':');
-      inline.append(s, line, e);
+      e.textContent = endStr;
+      inline.append(s, mid, e);
 
       cell.append(orig, inline);
       cell.classList.add('du-time-cell-ready');
@@ -641,10 +664,13 @@
     const topTitle = document.getElementById('du-topbar-title')?.textContent?.trim().toLowerCase();
     if (!topTitle) return;
     const content = document.querySelector('.site-index .site-content');
-    const firstH = content?.querySelector(':scope > h1, :scope > div > h1, :scope > #schedule > h1, :scope > div > h2');
-    if (firstH && firstH.id !== 'du-topbar-title' && firstH.textContent.trim().toLowerCase() === topTitle) {
-      firstH.style.display = 'none';
-    }
+    if (!content) return;
+    content.querySelectorAll('h1, h2').forEach((h) => {
+      if (h.id === 'du-topbar-title') return;
+      if (h.textContent.trim().toLowerCase() === topTitle) {
+        h.style.display = 'none';
+      }
+    });
   };
 
   const enhancePages = () => {
