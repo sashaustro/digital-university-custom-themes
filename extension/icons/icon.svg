@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Digital University Studio">
+  <defs>
+    <linearGradient id="du-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="du-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="55%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="du-u" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#du-bg)" stroke="url(#du-ring)" stroke-width="5"/>
+  <!-- Stylized geometric U prism -->
+  <path d="M36 34v34c0 16.5 12.5 28 28 28s28-11.5 28-28V34" fill="none" stroke="url(#du-u)" stroke-width="14" stroke-linecap="round"/>
+  <!-- Studio color palette dots -->
+  <circle cx="52" cy="52" r="5.5" fill="#22D3EE"/>
+  <circle cx="64" cy="44" r="5.5" fill="#F472B6"/>
+  <circle cx="76" cy="52" r="5.5" fill="#FACC15"/>
+</svg>

@@ -1,0 +1,78 @@
+<p align="center">
+  <img src="./extension/icons/icon.svg" width="112" alt="Digital University Studio">
+</p>
+
+<h1 align="center">Digital University Studio</h1>
+
+<p align="center">
+  Незалежне браузерне розширення та userscript для кастомізації студентських кабінетів українських університетів (ZTU, КАІ, НАУ): Студія тем, Canvas FX, власні шпалери та інструменти студента.
+</p>
+
+> **Приватність:** розширення не збирає, не передає і не продає жодних персональних даних. Увесь код працює локально у вашому браузері. Усі шрифти постачаються локально без запитів до Google Fonts.
+
+## Галерея тем
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Кібер Токіо (Кібер-дощ FX)</strong><br>
+      <img src="./docs/screenshots/theme-cyber-tokyo.png" alt="Кібер Токіо">
+    </td>
+    <td width="50%">
+      <strong>Synthwave 84</strong><br>
+      <img src="./docs/screenshots/theme-synthwave.png" alt="Synthwave 84">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Crimson Netrunner (Нейромережа FX)</strong><br>
+      <img src="./docs/screenshots/theme-netrunner-red.png" alt="Crimson Netrunner">
+    </td>
+    <td width="50%">
+      <strong>Cyberpunk 2077 (Night City HUD)</strong><br>
+      <img src="./docs/screenshots/theme-cyberpunk-2077.png" alt="Cyberpunk 2077">
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <strong>Студія тем (40 пресетів, кольори, FX, 2K-шпалери)</strong><br>
+  <img src="./docs/screenshots/theme-cyber-tokyo-studio.png" width="85%" alt="Студія тем">
+</p>
+
+## Встановлення
+
+Готові пакети для всіх браузерів доступні у розділі **[Releases](https://github.com/sashaustro/digital-university-custom-themes/releases/latest)**:
+
+- **Chrome / Edge / Brave / Opera / Vivaldi / Arc:** розпакуйте `du-studio-chromium-v*.zip` -> `chrome://extensions/` -> Режим розробника -> Завантажити розпаковане.
+- **Firefox / Zen / Floorp / LibreWolf / Waterfox:** встановіть `du-studio-firefox-v*.xpi` (або через `about:debugging` для тимчасового тестування).
+- **Safari / Tampermonkey / Violentmonkey:** імпортуйте `du-studio-v*.user.js`.
+
+## Можливості
+
+- **Студія тем (40+ пресетів):** живий конструктор оформлення з автоматичною перевіркою контрасту **WCAG AA (>= 4.5:1)** для всіх текстових пар.
+- **Фонові Canvas FX та шпалери:** 10 оптимізованих ефектів із авто-паузою на неактивній вкладці (`visibilitychange`), обмеженням DPR до 1.5 та повагою до `prefers-reduced-motion`, власні 2K-шпалери й процедурні фони.
+- **Інструменти студента:** підрахунок середнього балу (зваженого за кредитами та арифметичного), швидкий пошук і фільтрація індивідуального плану, перемикач формату часу в розкладі (`08:30` в рядок або стовпчик).
+- **Швидкий пошук:** комбінації `Ctrl+K` та `/` (поза полями вводу) з можливістю змінити або вимкнути хоткей у налаштуваннях Студії (не перехоплює системний `Ctrl+F`).
+- **Мульти-ЗВО архітектура:** вбудована підтримка `cabinet.ztu.edu.ua`, `newcabinet.ztu.edu.ua`, `cabinet.kai.edu.ua`, `cabinet.nau.edu.ua` з легким додаванням нових університетів.
+
+## Розробка та сертифікація якості
+
+Потрібен Node.js 20+ без зовнішніх залежностей:
+
+```bash
+npm run certify   # Автоматична сертифікація якості (WCAG, безпека, синтаксис, clean-room)
+npm run build     # Збірка пакетів для Chromium, Firefox, Safari та Userscript у dist/
+npm run verify    # Повна перевірка + збірка
+```
+
+Детальні правила розробки та критерії сертифікації описані в [CONTRIBUTING.md](CONTRIBUTING.md) та [QUALITY_STANDARD.md](QUALITY_STANDARD.md).
+
+## Зворотний зв’язок
+
+- Баг-репорти та пропозиції: [GitHub Issues](https://github.com/sashaustro/digital-university-custom-themes/issues)
+- Telegram автора: [@sashaustro](https://t.me/sashaustro)
+
+## Ліцензія
+
+Код поширюється за ліцензією [MIT](LICENSE).

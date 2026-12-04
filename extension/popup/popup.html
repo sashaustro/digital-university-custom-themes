@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital University Studio</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="du-pop-head">
+    <div class="du-pop-brand">
+      <img src="../icons/icon48.png" width="32" height="32" alt="Digital University Studio">
+      <div class="du-pop-titles">
+        <h1 id="du-pop-uni">Digital University Studio</h1>
+        <div class="du-pop-meta">
+          <span id="du-pop-host">ZTU / КАІ / НАУ</span>
+          <span class="du-pop-pill" id="du-pop-theme-badge">Тема</span>
+        </div>
+      </div>
+    </div>
+    <label class="du-pop-switch" title="Увімкнути або вимкнути стиль">
+      <input type="checkbox" id="du-toggle-enabled" checked aria-label="Увімкнути Digital University Studio">
+      <span class="du-pop-switch__track"></span>
+    </label>
+  </header>
+
+  <main class="du-pop-main">
+    <div id="du-pop-update" class="du-pop-update" hidden>
+      <div class="du-pop-update__info">
+        <strong>Доступне оновлення</strong>
+        <span id="du-pop-update-ver"></span>
+      </div>
+      <a id="du-pop-update-link" href="https://github.com/sashaustro/digital-university-custom-themes/releases/latest" target="_blank" rel="noopener" class="du-pop-update__btn">Завантажити</a>
+    </div>
+
+    <button type="button" id="du-open-studio" class="du-pop-cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="8.5" cy="10" r="1.2" fill="currentColor"/>
+        <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="10" r="1.2" fill="currentColor"/>
+        <circle cx="15" cy="14.5" r="1.4" fill="currentColor"/>
+      </svg>
+      <span>Студія тем, кольорів і шпалер</span>
+    </button>
+
+    <section class="du-pop-presets" aria-label="Швидкий вибір теми">
+      <div class="du-pop-row">
+        <input type="search" id="du-pop-search" class="du-pop-search" placeholder="Пошук теми..." aria-label="Пошук теми">
+        <div class="du-pop-tabs" role="tablist">
+          <button type="button" class="du-pop-tab" data-cat="anime" aria-selected="true">Аніме</button>
+          <button type="button" class="du-pop-tab" data-cat="classic" aria-selected="false">Класика</button>
+        </div>
+      </div>
+      <div id="du-pop-grid" class="du-pop-grid"></div>
+    </section>
+
+    <div class="du-pop-density">
+      <span class="du-pop-label">Щільність</span>
+      <div class="du-pop-seg" role="group" aria-label="Щільність інтерфейсу">
+        <button type="button" class="du-pop-seg__btn" data-density="comfortable" aria-pressed="true">Стандарт</button>
+        <button type="button" class="du-pop-seg__btn" data-density="compact" aria-pressed="false">Компакт</button>
+      </div>
+    </div>
+
+    <nav class="du-pop-links" aria-label="Швидкі переходи">
+      <a href="https://cabinet.ztu.edu.ua/student/schedule" target="_blank" rel="noopener" class="du-pop-link">Розклад</a>
+      <a href="https://cabinet.ztu.edu.ua/student/session" target="_blank" rel="noopener" class="du-pop-link">Сесія</a>
+      <a href="https://cabinet.ztu.edu.ua/student/individual-plan" target="_blank" rel="noopener" class="du-pop-link">Інд. план</a>
+      <a href="https://cabinet.ztu.edu.ua/student/fee" target="_blank" rel="noopener" class="du-pop-link">Оплата</a>
+    </nav>
+
+    <footer class="du-pop-foot">
+      <span id="du-pop-ver" class="du-pop-ver"></span>
+      <div class="du-pop-foot__links">
+        <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="du-pop-foot__btn">Про нас</a>
+        <button type="button" id="du-check-update" class="du-pop-foot__btn">Оновлення</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../scripts/universities.js"></script>
+  <script src="../scripts/themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

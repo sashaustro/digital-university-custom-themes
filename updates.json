@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "du-studio@sashaustro.dev": {
+      "updates": [
+        {
+          "version": "1.0.0",
+          "update_link": "https://github.com/sashaustro/digital-university-custom-themes/releases/download/v1.0.0/du-studio-firefox-v1.0.0.xpi"
+        }
+      ]
+    }
+  }
+}

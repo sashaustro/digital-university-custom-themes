@@ -1,0 +1,17 @@
+{
+  "name": "digital-university-custom-themes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Digital University Studio: custom themes, Canvas FX, wallpapers, and student tools for Ukrainian university cabinets.",
+  "scripts": {
+    "certify": "node scripts/certify.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/certify.mjs && node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "author": "@sashaustro"
+}
