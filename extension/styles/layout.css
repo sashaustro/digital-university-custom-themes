@@ -30,6 +30,9 @@ html[data-du-enabled="true"] .menu-aside {
   left: 0 !important;
   bottom: 0 !important;
   width: var(--du-sidebar-width) !important;
+  min-width: 0 !important;
+  max-width: var(--du-sidebar-width) !important;
+  box-sizing: border-box !important;
   z-index: 40 !important;
   background: var(--du-sidebar-bg) !important;
   color: var(--du-sidebar-ink) !important;
@@ -39,11 +42,12 @@ html[data-du-enabled="true"] .menu-aside {
   padding: 12px 10px !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  transition: width 220ms var(--du-ease), transform 220ms var(--du-ease);
+  transition: width 220ms var(--du-ease), max-width 220ms var(--du-ease), transform 220ms var(--du-ease);
 }
 
 html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
   width: var(--du-sidebar-rail) !important;
+  max-width: var(--du-sidebar-rail) !important;
   padding: 12px 8px !important;
 }
 

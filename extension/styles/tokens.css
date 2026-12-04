@@ -120,6 +120,10 @@ html[data-du-enabled="true"][data-du-density="compact"] {
   --du-topbar-height: 50px;
 }
 
+html[data-du-enabled="true"] :is(body, button, input, select, textarea) {
+  font-family: var(--du-font) !important;
+}
+
 html[data-du-enabled="true"] body {
   position: relative;
   isolation: isolate;

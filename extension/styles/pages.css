@@ -127,14 +127,27 @@ html[data-du-enabled="true"] #schedule .schedule-wrapper {
 }
 
 html[data-du-enabled="true"] #schedule .schedule-grid {
-  display: grid !important;
+  display: flex !important;
+  flex-direction: column !important;
   width: 100% !important;
   min-width: 960px !important;
+  background: var(--du-surface) !important;
+}
+
+html[data-du-enabled="true"] #schedule .grid-header-row,
+html[data-du-enabled="true"] #schedule .grid-row {
+  display: grid !important;
+  width: 100% !important;
   grid-template-columns: var(--du-time-col, 52px) repeat(7, minmax(130px, 1fr)) !important;
+  background: transparent !important;
 }
 
 html[data-du-enabled="true"] #schedule .du-hide-sunday .schedule-grid {
   min-width: 840px !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-header-row,
+html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-row {
   grid-template-columns: var(--du-time-col, 52px) repeat(6, minmax(134px, 1fr)) !important;
 }
 
@@ -145,6 +158,10 @@ html[data-du-enabled="true"] #schedule .du-hide-sunday .grid-row > :nth-child(8)
 
 html[data-du-enabled="true"] #schedule .du-hide-weekend .schedule-grid {
   min-width: 720px !important;
+}
+
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-header-row,
+html[data-du-enabled="true"] #schedule .du-hide-weekend .grid-row {
   grid-template-columns: var(--du-time-col, 52px) repeat(5, minmax(138px, 1fr)) !important;
 }
 
@@ -182,7 +199,8 @@ html[data-du-enabled="true"] #schedule .grid-row > .grid-cell {
   border-left: 1px solid var(--du-border) !important;
   border-bottom: 1px solid var(--du-border) !important;
   padding: 7px !important;
-  background: transparent !important;
+  background: var(--du-surface) !important;
+  color: var(--du-ink) !important;
 }
 
 html[data-du-enabled="true"] #schedule .grid-row > .grid-cell:first-child {
@@ -192,6 +210,31 @@ html[data-du-enabled="true"] #schedule .grid-row > .grid-cell:first-child {
   border-left: none !important;
   background: var(--du-surface-subtle) !important;
   padding: 4px !important;
+}
+
+/* Schedule List View (no white time blocks) */
+html[data-du-enabled="true"] #schedule :is(.schedule-list-content-pair, .schedule-list-pair, .schedule-list-item, .schedule-day-content .card) {
+  background: var(--du-surface) !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  border-radius: var(--du-radius-control) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] #schedule .schedule-list-content-pair > :first-child,
+html[data-du-enabled="true"] #schedule :is(.schedule-list-time, .schedule-list-pair-time, .time-block, .pair-time) {
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] #schedule .pair-card .card-top-badge {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 0 0 6px 0 !important;
 }
 
 html[data-du-enabled="true"] #schedule .pair-card,
@@ -608,8 +651,42 @@ html[data-du-enabled="true"] .student-session-schedule table tbody td :is(div, p
 html[data-du-enabled="true"] .inp-student .du-plan-row-hidden { display: none !important; }
 
 /* ==========================================================================
-   5. ELECTIVES, PROFILE, ACKNOWLEDGEMENT & FEE PAGES
+   5. TUITION / FEE (/student/fee), ELECTIVES, PROFILE & ACKNOWLEDGEMENT
    ========================================================================== */
+html[data-du-enabled="true"] .sfee-page,
+html[data-du-enabled="true"] [class*="sfee-"] {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] :is(.sfee-card, .sfee-requisites, .sfee-history, .sfee-box, .sfee-section) {
+  background: var(--du-surface) !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+  padding: 16px 18px !important;
+  margin-bottom: 14px !important;
+}
+
+html[data-du-enabled="true"] .site-content button:not([class*="btn"]):not(.du-top-btn):not(.du-rail-btn):not(.du-time-mode-btn):not(.du-plan-chip):not(.du-studio__tab):not(.du-studio__chip):not(.du-studio__btn):not(.du-studio__close):not(.du-preset-card):not(.du-accent-dot):not(.du-cmd__item):not(.table-list-btn):not(.day-filter-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-border-control);
+  background: var(--du-surface-subtle);
+  color: var(--du-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-du-enabled="true"] .site-content button:not([class*="btn"]):hover {
+  border-color: var(--du-blue);
+  background: var(--du-surface-hover);
+}
+
 html[data-du-enabled="true"] .ack .ack-stats {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;

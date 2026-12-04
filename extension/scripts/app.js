@@ -407,7 +407,7 @@
       btn.className = 'du-time-mode-btn';
       btn.title = 'Перемкнути формат часу (08:30 в рядок або стовпчик)';
       btn.setAttribute('aria-label', 'Формат часу в розкладі');
-      btn.textContent = '08:30';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
       const syncBtn = () => {
         const isInline = (P?.read?.()?.uiPrefs?.timeFormat || 'inline') === 'inline';
         btn.setAttribute('aria-pressed', String(isInline));
