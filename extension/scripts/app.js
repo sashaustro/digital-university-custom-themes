@@ -566,7 +566,12 @@
       cards.forEach((card) => {
         const ptEl = card.querySelector('.inner-points .point') || card.querySelector('.point');
         const val = extractGradeScore(ptEl);
-        if (val !== null) { sum += val; count += 1; }
+        if (val !== null) {
+          sum += val;
+          count += 1;
+          const tier = val >= 90 ? 'high' : (val >= 75 ? 'good' : (val >= 60 ? 'mid' : 'fail'));
+          card.setAttribute('data-du-grade', tier);
+        }
       });
       if (!count) return;
 
@@ -601,12 +606,62 @@
     }
   };
 
+  // 6. Electives: Collapse long instruction/algorithm blocks + Tame host #loading-indicator
+  const enhanceElectives = () => {
+    if (!/elective/i.test(window.location.pathname)) return;
+    document.querySelectorAll('.site-content .alert-info, .site-content .er-algo, .site-content .elective-info').forEach((box) => {
+      if (box.closest('.du-collapsible-note') || (box.textContent || '').trim().length < 220) return;
+      const details = document.createElement('details');
+      details.className = 'du-collapsible-note';
+      const sum = document.createElement('summary');
+      sum.textContent = 'Інструкція та алгоритм вибору (розгорнути)';
+      const body = document.createElement('div');
+      body.className = 'du-collapsible-note__body';
+      box.parentNode.insertBefore(details, box);
+      body.appendChild(box);
+      details.append(sum, body);
+    });
+  };
+
+  let loaderTamed = false;
+  const tameLoader = () => {
+    if (loaderTamed) return;
+    loaderTamed = true;
+    const allow = () => {
+      const el = document.getElementById('loading-indicator');
+      if (el) el.setAttribute('data-du-allow', 'true');
+    };
+    document.addEventListener('submit', allow, true);
+    document.addEventListener('click', (e) => {
+      if (e.target?.closest?.('button, .semester-button, [data-pjax]')) allow();
+    }, true);
+  };
+
+  const deduplicateHeading = () => {
+    const topTitle = document.getElementById('du-topbar-title')?.textContent?.trim().toLowerCase();
+    if (!topTitle) return;
+    const content = document.querySelector('.site-index .site-content');
+    const firstH = content?.querySelector(':scope > h1, :scope > div > h1, :scope > #schedule > h1, :scope > div > h2');
+    if (firstH && firstH.id !== 'du-topbar-title' && firstH.textContent.trim().toLowerCase() === topTitle) {
+      firstH.style.display = 'none';
+    }
+  };
+
   const enhancePages = () => {
     if (!isEnabled()) return;
+    tameLoader();
     buildShell();
+    deduplicateHeading();
     enhanceSchedule();
     enhanceIndividualPlan();
     enhanceSessionPage();
+    enhanceElectives();
+
+    // Auto-switch schedule to List view on narrow mobile screens
+    if (window.innerWidth < 820) {
+      const listBtn = document.querySelector('#schedule .table-list-btn:not(.active):last-of-type');
+      if (listBtn && /список/i.test(listBtn.textContent || '')) listBtn.click();
+    }
   };
 
   window.__DU_APP__ = {

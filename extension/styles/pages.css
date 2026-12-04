@@ -1,8 +1,101 @@
 /* Digital University Studio: All Cabinet Pages (Schedule, Plan, Session, Electives, Fee, Forms) */
 
 /* ==========================================================================
-   1. GLOBAL CONTROLS, FORMS, TABLES & CARDS
+   1. GLOBAL CONTROLS, BOOTSTRAP DARK-SAFE UTILITIES, FORMS, TABLES & CARDS
    ========================================================================== */
+html[data-du-enabled="true"] #loading-indicator:not([data-du-allow]) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-du-enabled="true"] #loading-indicator[data-du-allow] {
+  background: color-mix(in srgb, var(--du-canvas) 72%, transparent) !important;
+  color: var(--du-ink) !important;
+}
+
+/* Normalize Bootstrap light utilities across all pages so dark/custom themes never flash white */
+html[data-du-enabled="true"] .site-content :is(.bg-white, .bg-light, .card-body, .card-header, .card-footer, .list-group-item, .accordion-item, .accordion-body, .dropdown-menu) {
+  background-color: var(--du-surface) !important;
+  color: var(--du-ink) !important;
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(.text-dark, .text-black, .text-body) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .site-content .dropdown-item {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .site-content .dropdown-item:hover,
+html[data-du-enabled="true"] .site-content .dropdown-item:focus {
+  background-color: var(--du-surface-hover) !important;
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .site-content .accordion-button {
+  background-color: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .site-content .nav-tabs {
+  border-bottom-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] .site-content .nav-tabs .nav-link {
+  color: var(--du-ink-secondary) !important;
+  border-color: transparent !important;
+  border-radius: var(--du-radius-control) var(--du-radius-control) 0 0 !important;
+}
+
+html[data-du-enabled="true"] .site-content .nav-tabs .nav-link.active {
+  background-color: var(--du-surface) !important;
+  color: var(--du-blue) !important;
+  border-color: var(--du-border) var(--du-border) var(--du-surface) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .site-content .table {
+  color: var(--du-ink) !important;
+  border-color: var(--du-border) !important;
+  --bs-table-bg: var(--du-surface);
+  --bs-table-color: var(--du-ink);
+  --bs-table-striped-bg: var(--du-surface-subtle);
+  --bs-table-hover-bg: var(--du-surface-hover);
+  --bs-table-border-color: var(--du-border);
+}
+
+/* Krajee fileinput (Financial Documents) */
+html[data-du-enabled="true"] .file-caption .input-group,
+html[data-du-enabled="true"] .file-caption-main .input-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+}
+
+html[data-du-enabled="true"] .file-preview,
+html[data-du-enabled="true"] .file-drop-zone {
+  background: var(--du-surface-subtle) !important;
+  border-color: var(--du-border-control) !important;
+  border-radius: var(--du-radius-control) !important;
+  color: var(--du-ink) !important;
+}
+
+/* Centered & Unavailable Empty States */
+html[data-du-enabled="true"] :is(.centered-message, .unavailable-message) {
+  max-width: 560px;
+  margin: 40px auto !important;
+  padding: 28px 24px !important;
+  text-align: center;
+  background: var(--du-surface) !important;
+  border: 1px solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+}
+
 html[data-du-enabled="true"] .site-content :is(.btn-primary, .btn-strong-blue, .btn-mandarine),
 html[data-du-enabled="true"] .centered-message .btn-primary {
   display: inline-flex !important;
@@ -369,6 +462,31 @@ html[data-du-enabled="true"] .session-block #pointsContainer .point-item[class] 
   box-shadow: none !important;
 }
 
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="high"] { border-left-color: var(--du-green) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="good"] { border-left-color: var(--du-blue) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="mid"] { border-left-color: var(--du-orange) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="fail"] { border-left-color: var(--du-red) !important; }
+
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="high"] .word { color: var(--du-green-ink) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="good"] .word { color: var(--du-blue) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="mid"] .word { color: var(--du-orange-ink) !important; }
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[data-du-grade="fail"] .word { color: var(--du-red-ink) !important; }
+
+html[data-du-enabled="true"] .session-block #pointsContainer .two-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--du-border);
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .two-part__bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--du-surface-subtle) !important;
+  overflow: hidden;
+}
+
 html[data-du-enabled="true"] .session-block #pointsContainer .point-item .show-more {
   color: var(--du-blue) !important;
   font-weight: 600 !important;
@@ -658,12 +776,59 @@ html[data-du-enabled="true"] [class*="sfee-"] {
   color: var(--du-ink) !important;
 }
 
-html[data-du-enabled="true"] :is(.sfee-card, .sfee-requisites, .sfee-history, .sfee-box, .sfee-section) {
+html[data-du-enabled="true"] :is(.sfee-card, .sfee-requisites, .sfee-history, .sfee-box, .sfee-section, .er-section, .elective-card) {
   background: var(--du-surface) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   border-radius: var(--du-radius-panel) !important;
   padding: 16px 18px !important;
   margin-bottom: 14px !important;
+}
+
+html[data-du-enabled="true"] .sfee-history ul,
+html[data-du-enabled="true"] .sfee-requisites ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-du-enabled="true"] .sfee-history li,
+html[data-du-enabled="true"] .sfee-requisites li {
+  padding: 10px 12px;
+  border-radius: var(--du-radius-control);
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border) !important;
+}
+
+.du-collapsible-note {
+  margin-bottom: 14px;
+  border: 1px solid var(--du-border);
+  border-radius: var(--du-radius-panel);
+  background: var(--du-surface);
+  overflow: hidden;
+}
+
+.du-collapsible-note > summary {
+  padding: 11px 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--du-ink);
+  cursor: pointer;
+}
+
+.du-collapsible-note__body {
+  padding: 0 14px 14px;
+  color: var(--du-ink-secondary);
+  font-size: 0.84rem;
+}
+
+/* Schedule note links: prevent long Zoom/Meet URLs from overflowing cards */
+html[data-du-enabled="true"] #schedule .pair-card a,
+html[data-du-enabled="true"] #schedule .schedule-list-content-pair a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 html[data-du-enabled="true"] .site-content button:not([class*="btn"]):not(.du-top-btn):not(.du-rail-btn):not(.du-time-mode-btn):not(.du-plan-chip):not(.du-studio__tab):not(.du-studio__chip):not(.du-studio__btn):not(.du-studio__close):not(.du-preset-card):not(.du-accent-dot):not(.du-cmd__item):not(.table-list-btn):not(.day-filter-btn) {

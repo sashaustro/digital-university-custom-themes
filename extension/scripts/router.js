@@ -89,4 +89,8 @@
     setTimeout(() => prog.removeAttribute('data-state'), 220);
     document.dispatchEvent(new CustomEvent('du:soft-navigated', { detail: { url: a.href } }));
   });
+
+  window.addEventListener('popstate', () => {
+    window.location.reload();
+  });
 })();
