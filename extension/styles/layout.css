@@ -55,8 +55,8 @@ html[data-du-enabled="true"] .menu-aside > .menu-aside__inner {
   gap: 8px;
 }
 
-/* Hide raw host logo when custom brand header is mounted */
-html[data-du-enabled="true"] .menu-aside .logo-container {
+/* Hide raw host logo & mobile chrome when custom header is mounted */
+html[data-du-enabled="true"] .menu-aside :is(.logo-container, .big-logo, .menu-open, .menu-close, .logout-container.mobile) {
   display: none !important;
 }
 
@@ -227,35 +227,110 @@ html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link
   display: none !important;
 }
 
-/* Sidebar User Card & Footer */
+/* Sidebar Group Selector & Compact Bottom User Card */
+html[data-du-enabled="true"] .menu-aside #educationSelectButton {
+  order: 90 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  height: auto !important;
+  margin: 4px 0 0 !important;
+  padding: 6px 10px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: var(--du-sidebar-surface) !important;
+  border: 1px solid var(--du-sidebar-divider) !important;
+  color: var(--du-sidebar-ink) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .menu-aside #educationSelectButton:hover {
+  background: var(--du-sidebar-hover) !important;
+}
+
 html[data-du-enabled="true"] .menu-aside .user-card,
 html[data-du-enabled="true"] .menu-aside .bottom-menu {
-  margin-top: auto !important;
-  padding: 10px 8px 4px !important;
-  border-top: 1px solid var(--du-sidebar-divider) !important;
+  order: 95 !important;
+  margin: 0 !important;
+  border-top: none !important;
   background: transparent !important;
   color: var(--du-sidebar-ink) !important;
 }
 
 html[data-du-enabled="true"] .menu-aside .user-card {
+  position: relative !important;
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
-  gap: 10px !important;
+  justify-content: space-between !important;
+  gap: 9px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 46px !important;
+  padding: 7px 9px !important;
   border-radius: var(--du-radius-control) !important;
   background: var(--du-sidebar-surface) !important;
-  padding: 8px 10px !important;
+  border: 1px solid var(--du-sidebar-divider) !important;
+  box-shadow: none !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .user-card img.student-image {
-  width: 34px !important;
-  height: 34px !important;
+html[data-du-enabled="true"] .menu-aside .user-card .student-image {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
   border-radius: 50% !important;
   object-fit: cover !important;
-  flex-shrink: 0;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .user-card * {
+html[data-du-enabled="true"] .menu-aside .user-card .username {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
   color: var(--du-sidebar-ink) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .user-card .logout-container.desktop {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--du-sidebar-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .user-card .logout-container.desktop:hover {
+  background: var(--du-sidebar-hover) !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside #educationSelectButton {
+  justify-content: center !important;
+  padding: 6px !important;
+}
+
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card .username,
+html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card .student-image {
+  display: none !important;
 }
 
 html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card {
@@ -263,20 +338,20 @@ html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card
   padding: 6px !important;
 }
 
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card > :not(img):not(.du-avatar) {
-  display: none !important;
-}
-
 /* ==========================================================================
    Main Content & Sticky Topbar
    ========================================================================== */
 html[data-du-enabled="true"] .site-index .site-content {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
   margin: 0 0 0 var(--du-sidebar-width) !important;
   padding: 0 var(--du-content-pad) 44px !important;
   min-height: 100dvh;
   border-radius: 0 !important;
   color: var(--du-ink) !important;
-  overflow: visible !important;
+  overflow-x: clip !important;
   transition: margin-left 220ms var(--du-ease);
 }
 
