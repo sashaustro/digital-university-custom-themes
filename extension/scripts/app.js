@@ -190,6 +190,25 @@
       right.append(searchBtn, studioBtn, themeBtn);
       bar.append(left, right);
       content.prepend(bar);
+
+      // Show non-intrusive update badge in topbar when a newer GitHub release is available
+      const extApi = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
+      if (extApi?.runtime?.sendMessage) {
+        const showUpdatePill = (info) => {
+          if (!info?.available || bar.querySelector('.du-update-pill')) return;
+          const pill = document.createElement('a');
+          pill.className = 'du-update-pill';
+          pill.href = info.url || 'https://github.com/sashaustro/digital-university-custom-themes/releases/latest';
+          pill.target = '_blank';
+          pill.rel = 'noopener';
+          pill.textContent = `Оновлення v${info.latestVersion}`;
+          right.prepend(pill);
+        };
+        try {
+          const p = extApi.runtime.sendMessage({ type: 'du:check-update', force: false }, showUpdatePill);
+          if (p && typeof p.then === 'function') p.then(showUpdatePill).catch(() => {});
+        } catch {}
+      }
     }
 
     syncTopbar();

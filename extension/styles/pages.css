@@ -303,7 +303,8 @@ html[data-du-enabled="true"] .session-block #pointsContainer {
   align-items: stretch !important;
 }
 
-html[data-du-enabled="true"] .session-block #pointsContainer .point-item {
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item,
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item[class] {
   position: relative !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -315,7 +316,20 @@ html[data-du-enabled="true"] .session-block #pointsContainer .point-item {
   flex-direction: column !important;
   gap: 10px !important;
   overflow: hidden !important;
+  background: var(--du-surface) !important;
+  background-color: var(--du-surface) !important;
+  background-image: none !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  border-left: 4px solid var(--du-blue) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
   box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item .show-more {
+  color: var(--du-blue) !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer .point-item:hover {
