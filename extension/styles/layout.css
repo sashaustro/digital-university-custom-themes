@@ -1,4 +1,10 @@
-/* Digital University Studio: Complete App Shell (Grouped Sidebar, Rail, Topbar, Modals, Login) */
+/* ==========================================================================
+   Digital University Studio: Cabinet Shell (Sidebar, Topbar, Search, Modals)
+   ========================================================================== */
+
+html[data-du-enabled="true"] body {
+  min-width: 320px;
+}
 
 html[data-du-enabled="true"] main.flex-shrink-0 {
   height: auto !important;
@@ -15,83 +21,102 @@ html[data-du-enabled="true"] main.flex-shrink-0 > .container {
 }
 
 html[data-du-enabled="true"] .site-index {
-  display: block !important;
+  display: flex !important;
+  align-items: stretch !important;
   width: 100% !important;
   min-height: 100dvh !important;
   background-color: transparent !important;
 }
 
 /* ==========================================================================
-   Fixed Architectural Sidebar & Collapsible Rail
+   Left Sidebar Navigation Rail (Fixed 100dvh, zero overflow leak)
    ========================================================================== */
+
 html[data-du-enabled="true"] .menu-aside {
   position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  bottom: 0 !important;
+  inset: 0 auto 0 0 !important;
   width: var(--du-sidebar-width) !important;
   min-width: 0 !important;
   max-width: var(--du-sidebar-width) !important;
+  height: 100dvh !important;
   box-sizing: border-box !important;
-  z-index: 40 !important;
-  background: var(--du-sidebar-bg) !important;
-  color: var(--du-sidebar-ink) !important;
-  border-right: 1px solid var(--du-sidebar-divider) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 900 !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 12px 10px !important;
-  box-shadow: none !important;
+  background: var(--du-sidebar-bg) !important;
+  color: var(--du-sidebar-ink) !important;
+  border-right: var(--du-border-w) solid var(--du-sidebar-divider) !important;
   border-radius: 0 !important;
-  overflow-x: hidden !important;
-  transition: width 220ms var(--du-ease), max-width 220ms var(--du-ease), transform 220ms var(--du-ease);
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition:
+    width var(--du-dur-mid) var(--du-ease),
+    max-width var(--du-dur-mid) var(--du-ease),
+    transform var(--du-dur-mid) var(--du-ease);
 }
 
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
-  width: var(--du-sidebar-rail) !important;
-  max-width: var(--du-sidebar-rail) !important;
-  padding: 12px 8px !important;
-}
-
-html[data-du-enabled="true"] .menu-aside > .menu-aside__inner {
+html[data-du-enabled="true"] .menu-aside__inner {
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
   min-height: 0 !important;
+  width: 100% !important;
+  padding: 14px 12px !important;
   gap: 8px;
-  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 
-/* Hide raw host logo & mobile chrome when custom header is mounted */
-html[data-du-enabled="true"] .menu-aside :is(.logo-container, .big-logo, .menu-open, .menu-close, .logout-container.mobile) {
+/* Suppress raw host branding, burger toggles, and duplicate mobile logout blocks */
+html[data-du-enabled="true"] .menu-aside :is(.big-logo, .menu-open, .menu-close, .logout-container.mobile),
+html[data-du-enabled="true"] .menu-aside > :not(.menu-aside__inner) {
   display: none !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-brand-row {
+html[data-du-enabled="true"] .du-sidebar-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 4px 4px 10px;
+  gap: 8px;
+  padding: 4px 4px 12px;
   border-bottom: 1px solid var(--du-sidebar-divider);
 }
 
-html[data-du-enabled="true"] .menu-aside .du-brand {
+html[data-du-enabled="true"] .du-brand-badge {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  text-decoration: none !important;
   color: var(--du-sidebar-ink) !important;
+  text-decoration: none !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-brand__text {
+html[data-du-enabled="true"] .du-brand-badge__logo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+html[data-du-enabled="true"] .du-crest-svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+html[data-du-enabled="true"] .du-brand-badge__text {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-brand__uni {
-  font-size: 0.84rem;
+html[data-du-enabled="true"] .du-brand-badge__name {
+  font-size: var(--du-text-sm);
   font-weight: 700;
   line-height: 1.2;
   color: var(--du-sidebar-ink);
@@ -100,558 +125,1059 @@ html[data-du-enabled="true"] .menu-aside .du-brand__uni {
   text-overflow: ellipsis;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-brand__sub {
-  font-size: 0.7rem;
+html[data-du-enabled="true"] .du-brand-badge__sub {
+  font-size: var(--du-text-2xs);
+  font-weight: 500;
   color: var(--du-sidebar-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-rail-btn {
+html[data-du-enabled="true"] .du-sidebar-head__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html[data-du-enabled="true"] .du-rail-btn,
+html[data-du-enabled="true"] .du-drawer-close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--du-sidebar-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  border: 1px solid var(--du-sidebar-divider);
-  background: var(--du-sidebar-surface);
-  color: var(--du-sidebar-ink);
   cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 140ms ease, transform 180ms ease;
+  transition: background-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease;
 }
 
-html[data-du-enabled="true"] .menu-aside .du-rail-btn:hover {
+html[data-du-enabled="true"] .du-rail-btn:hover,
+html[data-du-enabled="true"] .du-drawer-close:hover {
   background: var(--du-sidebar-hover);
+  color: var(--du-sidebar-ink);
 }
 
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand__text {
-  display: none !important;
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand-row {
-  flex-direction: column;
-  gap: 8px;
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-rail-btn svg {
-  transform: rotate(180deg);
-}
-
-/* Grouped Navigation */
-html[data-du-enabled="true"] .menu-aside .menu {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  padding: 2px 0 !important;
-  scrollbar-width: thin;
-}
-
-.du-nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.du-nav-group__label {
-  padding: 4px 10px 2px;
-  font-size: 0.69rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--du-sidebar-muted);
-  white-space: nowrap;
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-nav-group__label {
+html[data-du-enabled="true"] .du-drawer-close {
   display: none;
 }
 
-html[data-du-enabled="true"] .menu-aside .menu-link {
-  position: relative;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  min-height: 38px !important;
-  padding: 7px 10px !important;
-  border-radius: var(--du-radius-control) !important;
-  background: transparent !important;
-  color: var(--du-sidebar-ink) !important;
-  text-decoration: none !important;
-  font-size: 0.84rem !important;
-  font-weight: 500 !important;
-  white-space: nowrap;
-  overflow: hidden;
-  transition: background-color 140ms ease, color 140ms ease;
+/* Mobile quick search trigger inside drawer header */
+html[data-du-enabled="true"] .du-mobile-search {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-sidebar-divider);
+  background: var(--du-sidebar-surface);
+  color: var(--du-sidebar-muted);
+  font-size: var(--du-text-sm);
+  font-weight: 500;
+  cursor: pointer;
 }
 
-html[data-du-enabled="true"] .menu-aside .menu-link svg,
-html[data-du-enabled="true"] .menu-aside .menu-link .du-nav-ico {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* Scrollable grouped navigation */
+html[data-du-enabled="true"] .menu-aside .menu {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu > .menu-item {
+  display: none !important;
+}
+
+html[data-du-enabled="true"] .du-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-du-enabled="true"] .du-nav-group__label {
+  padding: 2px 10px 4px;
+  font-size: var(--du-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--du-sidebar-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0.88;
 }
 
-html[data-du-enabled="true"] .menu-aside .menu-link img {
-  display: none !important;
+html[data-du-enabled="true"] .du-nav-group__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu-item {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-du-enabled="true"] .menu-aside .menu-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+  border-radius: var(--du-radius-control) !important;
+  border: none !important;
+  color: var(--du-sidebar-muted) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  font-size: var(--du-text-sm) !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease !important;
 }
 
 html[data-du-enabled="true"] .menu-aside .menu-link:hover {
   background: var(--du-sidebar-hover) !important;
+  color: var(--du-sidebar-ink) !important;
 }
 
 html[data-du-enabled="true"] .menu-aside .menu-link.active {
   background: var(--du-sidebar-active-bg) !important;
   color: var(--du-sidebar-ink) !important;
   font-weight: 700 !important;
+  box-shadow: inset 3px 0 0 var(--du-orange) !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .menu-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--du-orange);
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link {
+html[data-du-enabled="true"] .menu-aside .menu-link .menu-icon {
+  flex: 0 0 auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
   justify-content: center !important;
-  padding: 8px !important;
+  margin: 0 !important;
+  opacity: 0.92;
 }
 
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link .du-nav-label {
+html[data-du-enabled="true"] .menu-aside .menu-link .menu-icon > :is(img, span.fas, i) {
   display: none !important;
 }
 
-/* Sidebar Group Selector & Compact Bottom User Card */
-html[data-du-enabled="true"] .menu-aside #educationSelectButton {
-  order: 90 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-height: 36px !important;
-  height: auto !important;
-  margin: 4px 0 0 !important;
-  padding: 6px 10px !important;
-  border-radius: var(--du-radius-control) !important;
-  background: var(--du-sidebar-surface) !important;
-  border: 1px solid var(--du-sidebar-divider) !important;
-  color: var(--du-sidebar-ink) !important;
-  font-size: 0.8rem !important;
-  font-weight: 700 !important;
-  box-shadow: none !important;
-}
-
-html[data-du-enabled="true"] .menu-aside #educationSelectButton:hover {
-  background: var(--du-sidebar-hover) !important;
-}
-
-html[data-du-enabled="true"] .menu-aside .user-card,
-html[data-du-enabled="true"] .menu-aside .bottom-menu {
-  order: 95 !important;
-  margin: 0 !important;
-  border-top: none !important;
-  background: transparent !important;
-  color: var(--du-sidebar-ink) !important;
-}
-
-html[data-du-enabled="true"] .menu-aside .user-card {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 9px !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 46px !important;
-  padding: 7px 9px !important;
-  border-radius: var(--du-radius-control) !important;
-  background: var(--du-sidebar-surface) !important;
-  border: 1px solid var(--du-sidebar-divider) !important;
-  box-shadow: none !important;
-}
-
-html[data-du-enabled="true"] .menu-aside .user-card .student-image {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  margin: 0 !important;
-  flex-shrink: 0 !important;
-}
-
-html[data-du-enabled="true"] .menu-aside .user-card .username {
+html[data-du-enabled="true"] .menu-aside .menu-link .menu-text {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   margin: 0 !important;
-  font-size: 0.76rem !important;
-  font-weight: 600 !important;
-  line-height: 1.25 !important;
-  text-align: left !important;
-  color: var(--du-sidebar-ink) !important;
+  padding: 0 !important;
+  color: inherit !important;
+  white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
 
-html[data-du-enabled="true"] .menu-aside .user-card .logout-container.desktop {
-  position: static !important;
-  inset: auto !important;
-  transform: none !important;
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: 7px !important;
-  background: transparent !important;
-  color: var(--du-sidebar-ink) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
+/* Sidebar Pinned Footer (Education Group + User Card + Logout) */
+html[data-du-enabled="true"] .du-sidebar-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--du-sidebar-divider);
 }
 
-html[data-du-enabled="true"] .menu-aside .user-card .logout-container.desktop:hover {
+html[data-du-enabled="true"] .du-sidebar-footer #educationSelectButton {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  border-radius: var(--du-radius-control) !important;
+  border: 1px solid var(--du-sidebar-divider) !important;
+  background: var(--du-sidebar-surface) !important;
+  color: var(--du-sidebar-ink) !important;
+  font-size: var(--du-text-sm) !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease;
+}
+
+html[data-du-enabled="true"] .du-sidebar-footer #educationSelectButton:hover {
   background: var(--du-sidebar-hover) !important;
 }
 
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside #educationSelectButton {
-  justify-content: center !important;
-  padding: 6px !important;
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card .username,
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card .student-image {
-  display: none !important;
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .user-card {
-  justify-content: center !important;
-  padding: 6px !important;
-}
-
-/* ==========================================================================
-   Main Content & Sticky Topbar
-   ========================================================================== */
-html[data-du-enabled="true"] .site-index .site-content {
-  width: auto !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  margin: 0 0 0 var(--du-sidebar-width) !important;
-  padding: 0 var(--du-content-pad) 44px !important;
-  min-height: 100dvh;
-  border-radius: 0 !important;
-  color: var(--du-ink) !important;
-  overflow-x: clip !important;
-  transition: margin-left 220ms var(--du-ease);
-}
-
-html[data-du-enabled="true"][data-du-sidebar="collapsed"] .site-index .site-content {
-  margin-left: var(--du-sidebar-rail) !important;
-}
-
-html[data-du-enabled="true"] .site-index .site-content > :not(.du-topbar) {
-  max-width: var(--du-content-max-width, 1360px);
-  margin-left: auto;
-  margin-right: auto;
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-html[data-du-enabled="true"] .site-index .site-content > :is(#schedule, :has(#schedule)),
-html[data-du-enabled="true"] .site-index .site-content :has(#schedule) {
-  max-width: 100% !important;
-  overflow: visible !important;
-}
-
-.du-topbar {
-  position: sticky;
-  top: 10px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--du-topbar-height);
-  margin: 12px 0 20px 0 !important;
-  padding: 8px 16px !important;
-  background: var(--du-surface);
-  border: 1px solid var(--du-border);
-  border-radius: var(--du-radius-panel);
-}
-
-.du-update-pill {
+html[data-du-enabled="true"] .du-sidebar-footer #educationSelectButton .du-edu-icon {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 11px;
-  border-radius: var(--du-radius-control);
-  background: var(--du-orange-soft);
-  border: 1px solid var(--du-orange-border);
-  color: var(--du-orange-ink) !important;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-decoration: none !important;
-  white-space: nowrap;
+  justify-content: center;
+  color: var(--du-sidebar-muted);
 }
 
-.du-update-pill:hover {
-  filter: brightness(1.06);
-}
-
-.du-topbar__left,
-.du-topbar__right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+html[data-du-enabled="true"] .du-sidebar-footer #educationSelectButton .du-edu-label {
+  flex: 1 1 auto;
   min-width: 0;
-}
-
-.du-page-title {
-  margin: 0;
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
-  font-weight: 800;
-  color: var(--du-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.du-top-btn {
+html[data-du-enabled="true"] .du-sidebar-footer #educationSelectButton[data-du-single="true"] {
+  cursor: default !important;
+  pointer-events: none !important;
+  opacity: 0.9;
+}
+
+html[data-du-enabled="true"] .du-user-foot {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 6px 8px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: var(--du-sidebar-surface) !important;
+  border: 1px solid var(--du-sidebar-divider) !important;
+}
+
+html[data-du-enabled="true"] .du-user-foot .user-card {
+  position: static !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 9px !important;
+}
+
+html[data-du-enabled="true"] .du-user-foot .user-card :is(br, hr, .logout-container) {
+  display: none !important;
+}
+
+/* Round avatar frame + shimmer placeholder during image fetch */
+html[data-du-enabled="true"] .du-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+html[data-du-enabled="true"] .du-avatar[data-du-loading="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: duAvatarShimmer 1.3s linear infinite;
+}
+
+@keyframes duAvatarShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+html[data-du-enabled="true"] .du-avatar .student-image,
+html[data-du-enabled="true"] .du-user-foot .user-card .student-image {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 999px !important;
+  object-fit: cover !important;
+  display: block !important;
+  margin: 0 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: opacity var(--du-dur-mid) ease;
+}
+
+html[data-du-enabled="true"] .du-avatar .student-image[data-du-loading="true"] {
+  opacity: 0;
+}
+
+html[data-du-enabled="true"] .du-user-foot .user-card .full-name,
+html[data-du-enabled="true"] .du-user-foot .user-card span:not(.du-avatar):not(.du-svg) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--du-sidebar-ink) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-du-enabled="true"] .du-user-foot .logout-container,
+html[data-du-enabled="true"] .du-user-foot .logout-link {
+  position: static !important;
+  flex: 0 0 auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--du-radius-control) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--du-sidebar-muted) !important;
+  text-decoration: none !important;
+  transition: background-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease !important;
+}
+
+html[data-du-enabled="true"] .du-user-foot .logout-link:hover,
+html[data-du-enabled="true"] .du-user-foot .logout-container:hover > a {
+  background: rgba(255, 92, 92, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-du-enabled="true"] .du-user-foot .logout-container :is(img, span:not(.du-logout-icon), i) {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Collapsed Sidebar Rail (Desktop >= 1025px)
+   ========================================================================== */
+
+@media (min-width: 1025px) {
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
+    width: var(--du-sidebar-rail) !important;
+    max-width: var(--du-sidebar-rail) !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside__inner {
+    padding: 14px 10px !important;
+    align-items: center !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-sidebar-head {
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0 10px;
+    gap: 8px;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-brand-badge__text,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-nav-group__label,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link .menu-text,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-sidebar-footer #educationSelectButton .du-edu-label,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-user-foot .user-card .full-name,
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-user-foot .user-card span:not(.du-avatar):not(.du-svg) {
+    display: none !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-nav-groups {
+    gap: 8px;
+    width: 100%;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link {
+    justify-content: center !important;
+    padding: 9px !important;
+    width: 44px !important;
+    margin: 0 auto !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link.active {
+    box-shadow: inset 3px 0 0 var(--du-orange) !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-sidebar-footer {
+    width: 100%;
+    align-items: center;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-sidebar-footer #educationSelectButton {
+    justify-content: center !important;
+    width: 44px !important;
+    padding: 8px !important;
+  }
+
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .du-user-foot {
+    flex-direction: column;
+    padding: 6px !important;
+    width: 44px !important;
+    gap: 6px !important;
+  }
+}
+
+/* ==========================================================================
+   Main Content Column & Full-Bleed Sticky Topbar
+   ========================================================================== */
+
+html[data-du-enabled="true"] .site-index .site-content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: calc(100% - var(--du-sidebar-width)) !important;
+  margin-left: var(--du-sidebar-width) !important;
+  padding: 0 var(--du-content-pad) 48px !important;
+  box-sizing: border-box !important;
+  background-color: transparent !important;
+  transition:
+    margin-left var(--du-dur-mid) var(--du-ease),
+    width var(--du-dur-mid) var(--du-ease);
+}
+
+@media (min-width: 1025px) {
+  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .site-index .site-content {
+    width: calc(100% - var(--du-sidebar-rail)) !important;
+    margin-left: var(--du-sidebar-rail) !important;
+  }
+}
+
+html[data-du-enabled="true"] .du-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--du-topbar-height);
+  margin: 0 calc(var(--du-content-pad) * -1) 20px;
+  padding: 8px var(--du-content-pad);
+  background: var(--du-surface);
+  border-bottom: var(--du-border-w) solid var(--du-border);
+  box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.14);
+}
+
+html[data-du-enabled="true"] .du-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-du-enabled="true"] .du-mobile-burger {
+  display: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
   border-radius: var(--du-radius-control);
   border: 1px solid var(--du-border);
   background: var(--du-surface-subtle);
   color: var(--du-ink);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.du-top-btn:hover {
-  border-color: var(--du-blue);
-  background: var(--du-surface-hover);
-}
-
-.du-top-btn--accent {
-  background: var(--du-blue-deep);
-  border-color: var(--du-blue-deep);
-  color: var(--du-on-accent, #FFFFFF);
-}
-
-.du-top-btn--accent:hover {
-  background: var(--du-blue-hover);
-  border-color: var(--du-blue-hover);
-}
-
-.du-top-btn__kbd {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--du-surface);
-  border: 1px solid var(--du-border);
-  font-size: 0.7rem;
-  color: var(--du-ink-secondary);
-}
-
-/* ==========================================================================
-   Command Palette, Modals & Login Screen
-   ========================================================================== */
-.du-cmd-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 960;
-  background: rgba(8, 12, 22, 0.55);
-  display: grid;
-  place-items: start center;
-  padding: 12vh 16px 16px;
-}
-
-.du-cmd-backdrop[hidden] { display: none !important; }
-
-.du-cmd {
-  width: min(520px, 100%);
-  background: var(--du-surface-solid);
-  border: 1px solid var(--du-border);
-  border-radius: var(--du-radius-panel);
-  box-shadow: var(--du-shadow-float);
-  overflow: hidden;
-}
-
-.du-cmd__input {
-  width: 100%;
-  height: 48px;
-  padding: 0 16px;
-  border: 0;
-  border-bottom: 1px solid var(--du-border);
-  background: transparent;
-  color: var(--du-ink);
-  font-family: inherit;
-  font-size: 0.94rem;
-}
-
-.du-cmd__list {
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.du-cmd__item {
+html[data-du-enabled="true"] .du-crumb {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 38px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: var(--du-radius-control);
-  background: transparent;
-  color: var(--du-ink);
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--du-text-sm);
 }
 
-.du-cmd__item:hover,
-.du-cmd__item.is-selected {
+html[data-du-enabled="true"] .du-crumb__group {
+  color: var(--du-ink-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+html[data-du-enabled="true"] .du-crumb__sep {
+  color: var(--du-ink-secondary);
+  opacity: 0.55;
+}
+
+html[data-du-enabled="true"] .du-crumb__page {
+  color: var(--du-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-du-enabled="true"] .du-topbar__right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-du-enabled="true"] .du-group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--du-surface-subtle);
+  border: 1px solid var(--du-border);
+  color: var(--du-ink-secondary);
+  font-size: var(--du-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (min-width: 1025px) {
+  html[data-du-enabled="true"][data-du-sidebar="expanded"] .du-group-chip {
+    display: none;
+  }
+}
+
+html[data-du-enabled="true"] .du-top-btn--accent {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent) !important;
+}
+
+html[data-du-enabled="true"] .du-top-btn--accent:hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent) !important;
+}
+
+html[data-du-enabled="true"] .du-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface);
+  color: var(--du-ink);
+  font-family: inherit;
+  font-size: var(--du-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease;
+}
+
+html[data-du-enabled="true"] .du-top-btn:hover {
+  border-color: var(--du-blue);
   background: var(--du-blue-soft);
   color: var(--du-blue);
 }
 
-/* Bootstrap Modals themed cleanly */
-html[data-du-enabled="true"] .modal-content {
-  background: var(--du-surface-solid) !important;
+html[data-du-enabled="true"] .du-top-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html[data-du-enabled="true"] .du-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--du-radius-tag);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface-subtle);
+  color: var(--du-ink-secondary);
+  font-size: var(--du-text-2xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Update Notice Pill */
+html[data-du-enabled="true"] .du-update-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  background: var(--du-orange-soft);
+  border: 1px solid var(--du-orange-border);
+  color: var(--du-orange-ink);
+  font-size: var(--du-text-xs);
+  font-weight: 700;
+}
+
+html[data-du-enabled="true"] .du-update-pill__link {
+  color: inherit !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+html[data-du-enabled="true"] .du-update-pill__link:hover {
+  text-decoration: underline !important;
+}
+
+html[data-du-enabled="true"] .du-update-pill__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html[data-du-enabled="true"] .du-update-pill__dismiss:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Skip to content accessibility link */
+html[data-du-enabled="true"] .du-skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 2000;
+  padding: 10px 14px;
+  border-radius: var(--du-radius-control);
+  background: var(--du-blue-deep);
+  color: var(--du-on-accent) !important;
+  font-size: var(--du-text-sm);
+  font-weight: 700;
+  text-decoration: none !important;
+  box-shadow: var(--du-shadow-float);
+  transition: top var(--du-dur-fast) ease;
+}
+
+html[data-du-enabled="true"] .du-skip-link:focus {
+  top: 12px;
+}
+
+/* ==========================================================================
+   Command Palette (<dialog>)
+   ========================================================================== */
+
+html[data-du-enabled="true"] dialog.du-cmd-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 10vh auto auto;
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  padding: 0;
+  border-radius: var(--du-radius-panel);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface-solid);
+  color: var(--du-ink);
+  box-shadow: var(--du-shadow-float);
+  overflow: hidden;
+  z-index: 1500;
+}
+
+html[data-du-enabled="true"] dialog.du-cmd-dialog::backdrop {
+  background: rgba(10, 16, 28, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+html[data-du-enabled="true"] .du-cmd__search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--du-border);
+  color: var(--du-ink-secondary);
+}
+
+html[data-du-enabled="true"] .du-cmd__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
   color: var(--du-ink) !important;
-  border: 1px solid var(--du-border) !important;
+  font-size: var(--du-text-md) !important;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .du-cmd__list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+html[data-du-enabled="true"] .du-cmd__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--du-radius-control);
+  background: transparent;
+  color: var(--du-ink);
+  font-size: var(--du-text-sm);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+html[data-du-enabled="true"] .du-cmd__item:hover,
+html[data-du-enabled="true"] .du-cmd__item[aria-selected="true"] {
+  background: var(--du-blue-soft);
+  border-color: var(--du-blue-ring);
+  color: var(--du-blue);
+}
+
+html[data-du-enabled="true"] .du-cmd__item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--du-ink-secondary);
+}
+
+html[data-du-enabled="true"] .du-cmd__item[aria-selected="true"] .du-cmd__item-icon {
+  color: var(--du-blue);
+}
+
+html[data-du-enabled="true"] .du-cmd__item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-du-enabled="true"] .du-cmd__item-group {
+  font-size: var(--du-text-xs);
+  color: var(--du-ink-secondary);
+}
+
+html[data-du-enabled="true"] .du-cmd__empty {
+  padding: 20px;
+  text-align: center;
+  font-size: var(--du-text-sm);
+  color: var(--du-ink-secondary);
+}
+
+/* ==========================================================================
+   Host Modals (#educationModal & Bootstrap .modal)
+   ========================================================================== */
+
+html[data-du-enabled="true"] .modal-backdrop {
+  z-index: 1190 !important;
+}
+
+html[data-du-enabled="true"] .modal {
+  z-index: 1200 !important;
+}
+
+html[data-du-enabled="true"] .modal-content {
   border-radius: var(--du-radius-panel) !important;
-}
-
-html[data-du-enabled="true"] .modal-header,
-html[data-du-enabled="true"] .modal-footer {
-  border-color: var(--du-border) !important;
-}
-
-html[data-du-enabled="true"] .btn-close {
-  filter: invert(0.5);
-}
-
-/* Login Page */
-html[data-du-enabled="true"] .site-login {
-  min-height: 100dvh;
-  display: grid !important;
-  place-items: center !important;
-  padding: 24px !important;
-}
-
-html[data-du-enabled="true"] .site-login .login-form {
-  width: min(440px, 100%) !important;
-  padding: 28px !important;
-  background: var(--du-surface) !important;
   border: 1px solid var(--du-border) !important;
-  border-radius: var(--du-radius-panel) !important;
+  background: var(--du-surface-solid) !important;
   color: var(--du-ink) !important;
   box-shadow: var(--du-shadow-float) !important;
 }
 
-html[data-du-enabled="true"] .site-login .login-form .submit-button button {
-  width: 100%;
-  min-height: 44px;
-  border-radius: var(--du-radius-control) !important;
-  background-color: var(--du-blue-deep) !important;
-  border-color: var(--du-blue-deep) !important;
-  color: var(--du-on-accent, #FFFFFF) !important;
+html[data-du-enabled="true"] .modal-header {
+  border-bottom: 1px solid var(--du-border) !important;
+  padding: 16px 20px !important;
+}
+
+html[data-du-enabled="true"] .modal-title {
+  color: var(--du-ink) !important;
   font-weight: 700 !important;
 }
 
-html[data-du-enabled="true"] .site-login .login-form .submit-button button:hover {
-  background-color: var(--du-blue-hover) !important;
+html[data-du-enabled="true"] .modal-body {
+  padding: 18px 20px !important;
+  color: var(--du-ink) !important;
 }
 
-/* Soft navigation progress bar */
-.du-progress {
+html[data-du-enabled="true"] .modal-footer {
+  border-top: 1px solid var(--du-border) !important;
+  padding: 12px 20px !important;
+}
+
+html[data-du-enabled="true"] #modalEducationList .education-item,
+html[data-du-enabled="true"] #modalEducationList .list-group-item {
+  border-radius: var(--du-radius-control) !important;
+  border: 1px solid var(--du-border) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  margin-bottom: 8px !important;
+}
+
+html[data-du-enabled="true"] #modalEducationList :is(.education-item, .list-group-item):hover {
+  border-color: var(--du-blue) !important;
+  background: var(--du-blue-soft) !important;
+}
+
+/* ==========================================================================
+   Login & Standalone Change Password Screens
+   ========================================================================== */
+
+html[data-du-enabled="true"] .site-login {
+  width: min(440px, calc(100% - 28px));
+  margin: 7vh auto;
+  padding: 28px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  background: var(--du-surface) !important;
+  box-shadow: var(--du-shadow-float) !important;
+}
+
+html[data-du-enabled="true"] .du-login-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+html[data-du-enabled="true"] .du-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-du-enabled="true"] .du-login-brand__text {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-du-enabled="true"] .du-login-brand__name {
+  font-size: var(--du-text-md);
+  font-weight: 700;
+  color: var(--du-ink);
+}
+
+html[data-du-enabled="true"] .du-login-brand__sub {
+  font-size: var(--du-text-xs);
+  color: var(--du-ink-secondary);
+}
+
+html[data-du-enabled="true"] .du-pass-wrap {
+  position: relative;
+}
+
+html[data-du-enabled="true"] .du-pass-wrap .form-control {
+  padding-right: 42px !important;
+}
+
+html[data-du-enabled="true"] .du-pass-wrap .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--du-radius-tag);
+  background: transparent;
+  color: var(--du-ink-secondary);
+  cursor: pointer;
+}
+
+html[data-du-enabled="true"] .du-pass-wrap .password-toggle:hover {
+  background: var(--du-surface-subtle);
+  color: var(--du-blue);
+}
+
+html[data-du-enabled="true"] .du-standalone-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 720px;
+  margin: 24px auto 16px;
+  padding: 0 16px;
+}
+
+html[data-du-enabled="true"] .du-standalone-bar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface);
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-sm);
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+html[data-du-enabled="true"] .du-standalone-bar__back:hover {
+  border-color: var(--du-blue);
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .centered-message {
+  max-width: 560px;
+  margin: 16px auto !important;
+  padding: 24px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  background: var(--du-surface) !important;
+}
+
+/* ==========================================================================
+   Responsive Mobile Drawer (<= 1024px) & Soft Navigation Progress
+   ========================================================================== */
+
+html[data-du-enabled="true"] .du-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 890;
+  background: rgba(10, 16, 28, 0.52);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--du-dur-mid) var(--du-ease);
+}
+
+@media (max-width: 1024px) {
+  html[data-du-enabled="true"] .menu-aside {
+    transform: translateX(-105%);
+    width: min(296px, 84vw) !important;
+    max-width: min(296px, 84vw) !important;
+  }
+
+  html[data-du-enabled="true"][data-du-drawer-open="true"] .menu-aside {
+    transform: translateX(0);
+  }
+
+  html[data-du-enabled="true"][data-du-drawer-open="true"] .du-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  html[data-du-enabled="true"] .du-rail-btn {
+    display: none;
+  }
+
+  html[data-du-enabled="true"] .du-drawer-close,
+  html[data-du-enabled="true"] .du-mobile-burger,
+  html[data-du-enabled="true"] .du-mobile-search {
+    display: inline-flex;
+  }
+
+  html[data-du-enabled="true"] .site-index .site-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding: 0 16px 36px !important;
+  }
+
+  html[data-du-enabled="true"] .du-topbar {
+    margin: 0 -16px 16px;
+    padding: 8px 16px;
+  }
+
+  html[data-du-enabled="true"] .du-crumb__group,
+  html[data-du-enabled="true"] .du-crumb__sep,
+  html[data-du-enabled="true"] .du-group-chip,
+  html[data-du-enabled="true"] .du-kbd,
+  html[data-du-enabled="true"] .du-top-btn--search {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-du-enabled="true"] .du-top-btn__label {
+    display: none;
+  }
+  html[data-du-enabled="true"] .du-top-btn {
+    padding: 0 9px;
+  }
+}
+
+/* Soft navigation loading bar */
+html[data-du-enabled="true"] .du-progress {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: 3px;
-  z-index: 1100;
+  z-index: 2200;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--du-dur-fast) ease;
 }
 
-.du-progress[data-state="loading"] { opacity: 1; }
-.du-progress__bar {
+html[data-du-enabled="true"] .du-progress[data-state="loading"],
+html[data-du-enabled="true"] .du-progress[data-state="done"] {
+  opacity: 1;
+}
+
+html[data-du-enabled="true"] .du-progress__bar {
   height: 100%;
-  width: 100%;
+  width: 0%;
   background: linear-gradient(90deg, var(--du-blue), var(--du-orange));
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 240ms var(--du-ease);
+  transition: width 260ms var(--du-ease);
 }
 
-.du-progress[data-state="loading"] .du-progress__bar { transform: scaleX(0.75); }
-.du-progress[data-state="done"] .du-progress__bar { transform: scaleX(1); }
-
-/* Mobile Drawer & Backdrop */
-.du-mobile-menu-btn { display: none; }
-.du-mobile-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 35;
-  background: rgba(8, 12, 22, 0.5);
-  display: none;
+html[data-du-enabled="true"] .du-progress[data-state="loading"] .du-progress__bar {
+  width: 72%;
 }
 
-@media (max-width: 1024px) {
-  .du-mobile-menu-btn { display: inline-flex; }
-  html[data-du-enabled="true"][data-du-mobile-nav="open"] .du-mobile-backdrop { display: block; }
-  html[data-du-enabled="true"] .menu-aside,
-  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside {
-    transform: translateX(-104%);
-    width: min(280px, 84vw) !important;
-    padding: 12px 10px !important;
-  }
-  html[data-du-enabled="true"][data-du-mobile-nav="open"] .menu-aside {
-    transform: translateX(0);
-  }
-  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-brand__text,
-  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .du-nav-group__label,
-  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .menu-aside .menu-link .du-nav-label {
-    display: inline !important;
-  }
-  html[data-du-enabled="true"] .site-index .site-content,
-  html[data-du-enabled="true"][data-du-sidebar="collapsed"] .site-index .site-content {
-    margin-left: 0 !important;
-    padding: 0 14px 32px !important;
-  }
-  .du-topbar { margin: 10px 0 14px 0 !important; padding: 8px 12px !important; }
-  .du-top-btn__kbd { display: none; }
+html[data-du-enabled="true"] .du-progress[data-state="done"] .du-progress__bar {
+  width: 100%;
+}
+
+/* Tame the site's global fullscreen black spinner during initial page paints */
+html[data-du-enabled="true"] #loading-indicator:not([data-du-allow]) {
+  display: none !important;
+}
+
+/* Anti-FOUC shell guard with safe fallback timeout */
+@keyframes duShellFallbackReveal {
+  to { opacity: 1; }
+}
+
+html[data-du-enabled="true"]:not([data-du-shell-ready="1"]) .site-index {
+  opacity: 0;
+  animation: duShellFallbackReveal 0.01s 0.9s forwards;
+}
+
+html[data-du-enabled="true"][data-du-shell-ready="1"] .site-index {
+  opacity: 1;
 }

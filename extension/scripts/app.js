@@ -1,147 +1,434 @@
+/* ==========================================================================
+   Digital University Studio - Cabinet Enhancer & Student Feature Engine
+   ========================================================================== */
 (() => {
+  'use strict';
+
   const U = window.__DU_UNIVERSITIES__;
   const T = window.__DU_THEMES__;
   const P = window.__DU_PREFS__;
+  const REPO_SLUG = 'sashaustro/digital-university-custom-themes';
+  const RELEASES_URL = `https://github.com/${REPO_SLUG}/releases/latest`;
+  const DISMISS_KEY = 'du_dismissed_update_v';
+  const PHOTO_DELAY_MS = 120;
 
-  const isEnabled = () => document.documentElement.getAttribute('data-du-enabled') !== 'false';
-  const getBrand = () => U?.current || { name: 'Digital University Studio', subtitle: 'Кабінет здобувача', monogram: '' };
+  const isEnabled = () => P?.read?.()?.enabled !== false;
 
-  const NAV_ICONS = {
-    schedule: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-    session: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
-    plan: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-    elective: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>',
-    finance: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
-    doc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-    profile: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-    lock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-    rail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
-    search: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-    palette: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="14.5" r="1.4" fill="currentColor"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+  const NAV_GROUPS = [
+    {
+      id: 'study',
+      label: 'Навчання',
+      paths: [
+        '/student/session',
+        '/student/schedule',
+        '/student/session-schedule',
+        '/student/qualification-work',
+        '/student/elective-choice',
+        '/student/individual-plan',
+        '/student/poll'
+      ]
+    },
+    {
+      id: 'docs',
+      label: 'Документи і фінанси',
+      paths: [
+        '/student/bypass-sheet',
+        '/student/financial-documents',
+        '/student/fee',
+        '/student/contract',
+        '/student/acknowledgement'
+      ]
+    },
+    {
+      id: 'profile',
+      label: 'Профіль і безпека',
+      paths: [
+        '/student/student/personal-info',
+        '/student/name-transliteration',
+        '/student/settings',
+        '/site/change-password'
+      ]
+    }
+  ];
+
+  const ROUTE_META = {
+    '/student/session': { title: 'Сесія та оцінки', group: 'Навчання', sub: 'Оцінки, викладачі та середній бал семестру' },
+    '/student/schedule': { title: 'Розклад занять', group: 'Навчання', sub: 'Тижневий та щоденний розклад пар' },
+    '/student/session-schedule': { title: 'Розклад сесії', group: 'Навчання', sub: 'Дати заліків, екзаменів та консультацій' },
+    '/student/qualification-work': { title: 'Кваліфікаційна робота', group: 'Навчання', sub: 'Тема, керівник та етапи виконання' },
+    '/student/elective-choice': { title: 'Вибіркові дисципліни', group: 'Навчання', sub: 'Пріоритети та результати розподілу' },
+    '/student/individual-plan': { title: 'Індивідуальний план', group: 'Навчання', sub: 'Дисципліни, кредити ECTS та статистика' },
+    '/student/poll': { title: 'Опитування', group: 'Навчання', sub: 'Зворотний звʼязок щодо освітнього процесу' },
+    '/student/bypass-sheet': { title: 'Обхідний лист', group: 'Документи і фінанси', sub: 'Поточний статус підрозділів університету' },
+    '/student/financial-documents': { title: 'Фінансові документи', group: 'Документи і фінанси', sub: 'Квитанції та документи про оплату' },
+    '/student/fee': { title: 'Оплата за навчання', group: 'Документи і фінанси', sub: 'Стан рахунку, історія нарахувань та реквізити' },
+    '/student/contract': { title: 'Мій договір', group: 'Документи і фінанси', sub: 'Умови контракту та додаткові угоди' },
+    '/student/acknowledgement': { title: 'Ознайомлення', group: 'Документи і фінанси', sub: 'Накази та обовʼязкові документи' },
+    '/student/student/personal-info': { title: 'Особиста інформація', group: 'Профіль і безпека', sub: 'Персональні дані здобувача' },
+    '/student/name-transliteration': { title: 'Транслітерація імені', group: 'Профіль і безпека', sub: 'Перевірка латинського написання для диплома' },
+    '/student/settings': { title: 'Фотографія здобувача', group: 'Профіль і безпека', sub: 'Оновлення фотографії профілю' },
+    '/site/change-password': { title: 'Зміна паролю', group: 'Профіль і безпека', sub: 'Оновлення пароля для входу в кабінет' }
   };
 
-  const classifyLink = (href) => {
-    const p = (href || '').toLowerCase();
-    if (/schedule|session|individual-plan|elective|qualification|survey|poll/.test(p)) {
-      let icon = NAV_ICONS.doc;
-      if (/schedule/.test(p)) icon = NAV_ICONS.schedule;
-      else if (/session/.test(p)) icon = NAV_ICONS.session;
-      else if (/individual-plan/.test(p)) icon = NAV_ICONS.plan;
-      else if (/elective/.test(p)) icon = NAV_ICONS.elective;
-      return { group: 'Навчання', icon };
-    }
-    if (/fee|financial|contract|acknowledgement|bypass|doc/.test(p)) {
-      return { group: 'Документи і фінанси', icon: /fee|financial/.test(p) ? NAV_ICONS.finance : NAV_ICONS.doc };
-    }
-    return { group: 'Профіль і безпека', icon: /password/.test(p) ? NAV_ICONS.lock : NAV_ICONS.profile };
+  const ROUTE_ALIASES = {
+    '/student/profile': '/student/student/personal-info',
+    '/student/transliteration': '/student/name-transliteration'
   };
+
+  const cleanPath = (href) => {
+    try {
+      const u = new URL(href || window.location.href, window.location.origin);
+      const p = u.pathname.replace(/\/+$/, '') || '/';
+      return ROUTE_ALIASES[p] || p;
+    } catch {
+      return '/';
+    }
+  };
+
+  const uiIcon = (name) => U?.ui?.[name] || '';
+  const routeIcon = (href) => U?.forRoute?.(href) || uiIcon('fallback');
 
   const getShortcutLabel = () => {
-    const sc = P?.read?.()?.uiPrefs?.searchShortcut || 'ctrl+k';
-    if (sc === 'ctrl+shift+f') return 'Ctrl+Shift+F';
-    if (sc === 'alt+k') return 'Alt+K';
-    if (sc === 'off') return '';
+    const mode = P?.read?.()?.uiPrefs?.searchShortcut || 'ctrl+k';
+    if (mode === 'off') return '';
+    if (mode === 'ctrl+shift+f') return 'Ctrl+Shift+F';
+    if (mode === 'alt+k') return 'Alt+K';
     return 'Ctrl+K';
   };
 
-  // 1. Grouped Sidebar, Brand Header, Rail Toggle & Sticky Topbar
-  const groupSidebarLinks = (aside) => {
-    const menu = aside.querySelector('.menu');
-    if (!menu || menu.dataset.duGrouped === 'true') return;
-    const links = [...menu.querySelectorAll('a.menu-link')];
-    if (!links.length) return;
-
-    const groups = new Map([
-      ['Навчання', []],
-      ['Документи і фінанси', []],
-      ['Профіль і безпека', []]
-    ]);
-
-    links.forEach((a) => {
-      const labelText = a.textContent.trim();
-      const { group, icon } = classifyLink(a.getAttribute('href'));
-      a.textContent = '';
-      const ico = document.createElement('span');
-      ico.className = 'du-nav-ico';
-      ico.innerHTML = icon;
-      const lbl = document.createElement('span');
-      lbl.className = 'du-nav-label';
-      lbl.textContent = labelText;
-      a.title = labelText;
-      a.append(ico, lbl);
-      groups.get(group).push(a);
-    });
-
-    menu.textContent = '';
-    for (const [title, items] of groups.entries()) {
-      if (!items.length) continue;
-      const sec = document.createElement('div');
-      sec.className = 'du-nav-group';
-      const head = document.createElement('div');
-      head.className = 'du-nav-group__label';
-      head.textContent = title;
-      sec.appendChild(head);
-      items.forEach((a) => sec.appendChild(a));
-      menu.appendChild(sec);
+  const setDrawerOpen = (open) => {
+    if (open) {
+      document.documentElement.setAttribute('data-du-drawer-open', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-du-drawer-open');
     }
-    menu.dataset.duGrouped = 'true';
   };
 
-  const buildShell = () => {
-    if (!isEnabled()) return;
-    const aside = document.querySelector('.menu-aside');
-    const content = document.querySelector('.site-index .site-content');
-    if (!aside || !content) return;
+  // =========================================================================
+  // 1. Sidebar Shell, Grouped Navigation, Rail Collapse & Avatar Shimmer
+  // =========================================================================
 
-    const brand = getBrand();
-    const inner = aside.querySelector('.menu-aside__inner') || aside;
-    if (!inner.querySelector('.du-brand-row')) {
-      const row = document.createElement('div');
-      row.className = 'du-brand-row';
+  const syncActiveSidebarLink = () => {
+    const cur = cleanPath(window.location.href);
+    document.querySelectorAll('.menu-aside .menu-link[href]').forEach((link) => {
+      link.classList.toggle('active', cleanPath(link.href) === cur);
+    });
+  };
 
-      const a = document.createElement('a');
-      a.className = 'du-brand';
-      a.href = '/';
-      const crest = document.createElement('span');
-      crest.innerHTML = brand.monogram || '';
-      const textWrap = document.createElement('span');
-      textWrap.className = 'du-brand__text';
-      const uniEl = document.createElement('span');
-      uniEl.className = 'du-brand__uni';
-      uniEl.textContent = brand.name;
-      const subEl = document.createElement('span');
-      subEl.className = 'du-brand__sub';
-      subEl.textContent = brand.subtitle;
-      textWrap.append(uniEl, subEl);
-      a.append(crest, textWrap);
+  const markProfilePhotoLoading = () => {
+    document.querySelectorAll('.menu-aside .user-card .student-image').forEach((img) => {
+      let frame = img.parentElement;
+      if (!frame || !frame.classList.contains('du-avatar')) {
+        frame = document.createElement('span');
+        frame.className = 'du-avatar';
+        img.replaceWith(frame);
+        frame.appendChild(img);
+      }
+      if (img.complete || img.dataset.duWatched === 'true') return;
+      img.dataset.duWatched = 'true';
 
-      const railBtn = document.createElement('button');
-      railBtn.type = 'button';
-      railBtn.className = 'du-rail-btn';
-      railBtn.title = 'Згорнути або розгорнути меню';
-      railBtn.setAttribute('aria-label', 'Згорнути або розгорнути меню');
-      railBtn.innerHTML = NAV_ICONS.rail;
-      railBtn.addEventListener('click', () => {
-        const cur = P?.read?.();
-        P?.save?.({ collapsed: !cur?.collapsed });
-      });
+      let settled = false;
+      const done = () => {
+        settled = true;
+        img.removeAttribute('data-du-loading');
+        frame.removeAttribute('data-du-loading');
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(() => {
+        if (settled || img.complete) return;
+        img.setAttribute('data-du-loading', 'true');
+        frame.setAttribute('data-du-loading', 'true');
+      }, PHOTO_DELAY_MS);
+    });
+  };
 
-      row.append(a, railBtn);
-      inner.prepend(row);
+  const applyEducationGuard = () => {
+    const btn = document.getElementById('educationSelectButton');
+    if (!btn) return;
+
+    const rawText = (btn.dataset.duGroupText || btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (rawText && !btn.dataset.duGroupText) {
+      btn.dataset.duGroupText = rawText;
+    }
+    const groupText = btn.dataset.duGroupText || rawText || 'Група';
+
+    if (!btn.querySelector('.du-edu-label')) {
+      btn.textContent = '';
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'du-edu-icon';
+      iconWrap.innerHTML = uiIcon('group');
+      const label = document.createElement('span');
+      label.className = 'du-edu-label';
+      label.textContent = groupText;
+      btn.append(iconWrap, label);
     }
 
-    groupSidebarLinks(aside);
+    btn.title = groupText;
 
-    if (!document.querySelector('.du-mobile-backdrop')) {
-      const mobBack = document.createElement('div');
-      mobBack.className = 'du-mobile-backdrop';
-      mobBack.addEventListener('click', () => {
-        document.documentElement.setAttribute('data-du-mobile-nav', 'closed');
+    const modal = document.getElementById('modalEducationList');
+    if (modal) {
+      const items = modal.querySelectorAll('.education-item, .list-group-item, a, button');
+      if (items.length <= 1) {
+        btn.setAttribute('data-du-single', 'true');
+        btn.disabled = true;
+      } else {
+        btn.removeAttribute('data-du-single');
+        btn.disabled = false;
+      }
+    }
+
+    const chip = document.querySelector('.du-group-chip');
+    if (chip) {
+      chip.innerHTML = `<span class="du-top-btn__icon">${uiIcon('group')}</span><span></span>`;
+      chip.lastChild.textContent = groupText;
+    }
+  };
+
+  const updateRailIcon = (btn) => {
+    if (!btn) return;
+    const collapsed = P?.read?.()?.collapsed === true;
+    btn.innerHTML = collapsed ? uiIcon('expand') : uiIcon('collapse');
+    btn.title = collapsed ? 'Розгорнути панель' : 'Згорнути панель';
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+  };
+
+  const enhanceSidebar = () => {
+    const aside = document.querySelector('aside.menu-aside');
+    if (!aside || aside.dataset.duEnhanced === 'true') return;
+    aside.dataset.duEnhanced = 'true';
+
+    const menuEl = aside.querySelector('.menu');
+    const eduBtn = aside.querySelector('#educationSelectButton');
+    const userCard = aside.querySelector('.user-card');
+    const logoutEl = aside.querySelector('.logout-container.desktop') || aside.querySelector('.logout-container');
+
+    const inner = document.createElement('div');
+    inner.className = 'menu-aside__inner';
+
+    // Brand header bar
+    const head = document.createElement('div');
+    head.className = 'du-sidebar-head';
+
+    const brand = U?.current || { name: 'Житомирська політехніка', subtitle: 'Кабінет здобувача', monogram: '' };
+    const brandLink = document.createElement('a');
+    brandLink.className = 'du-brand-badge';
+    brandLink.href = '/student/session';
+
+    const logoBox = document.createElement('span');
+    logoBox.className = 'du-brand-badge__logo';
+    logoBox.innerHTML = brand.monogram || '';
+
+    const textCol = document.createElement('span');
+    textCol.className = 'du-brand-badge__text';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'du-brand-badge__name';
+    nameSpan.textContent = brand.name;
+    const subSpan = document.createElement('span');
+    subSpan.className = 'du-brand-badge__sub';
+    subSpan.textContent = brand.subtitle || 'Кабінет здобувача';
+    textCol.append(nameSpan, subSpan);
+    brandLink.append(logoBox, textCol);
+
+    const actions = document.createElement('div');
+    actions.className = 'du-sidebar-head__actions';
+
+    const railBtn = document.createElement('button');
+    railBtn.type = 'button';
+    railBtn.className = 'du-rail-btn';
+    updateRailIcon(railBtn);
+    railBtn.addEventListener('click', () => {
+      if (!P) return;
+      const cur = P.read();
+      P.save({ collapsed: !cur.collapsed });
+      updateRailIcon(railBtn);
+    });
+
+    const closeDrawerBtn = document.createElement('button');
+    closeDrawerBtn.type = 'button';
+    closeDrawerBtn.className = 'du-drawer-close';
+    closeDrawerBtn.setAttribute('aria-label', 'Закрити меню');
+    closeDrawerBtn.innerHTML = uiIcon('close');
+    closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+
+    actions.append(railBtn, closeDrawerBtn);
+    head.append(brandLink, actions);
+
+    // Mobile drawer search trigger
+    const mobSearch = document.createElement('button');
+    mobSearch.type = 'button';
+    mobSearch.className = 'du-mobile-search';
+    mobSearch.innerHTML = `${uiIcon('search')}<span>Швидкий пошук розділів...</span>`;
+    mobSearch.addEventListener('click', () => {
+      setDrawerOpen(false);
+      openCommandPalette();
+    });
+
+    inner.append(head, mobSearch);
+
+    // Grouped navigation builder
+    if (menuEl) {
+      const rawItems = [...menuEl.querySelectorAll('.menu-item')];
+      const byPath = new Map();
+      const extra = [];
+
+      rawItems.forEach((item) => {
+        const link = item.querySelector('.menu-link[href]');
+        if (!link) return;
+
+        const labelText = (link.querySelector('.menu-text')?.textContent || link.textContent || '').replace(/\s+/g, ' ').trim();
+        link.title = labelText;
+
+        const iconSlot = link.querySelector('.menu-icon') || document.createElement('span');
+        iconSlot.className = 'menu-icon';
+        iconSlot.innerHTML = routeIcon(link.href);
+        if (!iconSlot.parentElement) link.prepend(iconSlot);
+
+        link.addEventListener('click', () => setDrawerOpen(false));
+
+        const path = cleanPath(link.href);
+        if (!byPath.has(path)) {
+          byPath.set(path, { item, path });
+        } else {
+          extra.push(item);
+        }
       });
-      document.body.appendChild(mobBack);
+
+      const groupsContainer = document.createElement('div');
+      groupsContainer.className = 'du-nav-groups';
+      const usedPaths = new Set();
+
+      NAV_GROUPS.forEach((g) => {
+        const matched = [];
+        g.paths.forEach((p) => {
+          if (byPath.has(p)) {
+            matched.push(byPath.get(p).item);
+            usedPaths.add(p);
+          }
+        });
+        if (!matched.length) return;
+
+        const sec = document.createElement('section');
+        sec.className = 'du-nav-group';
+        const label = document.createElement('div');
+        label.className = 'du-nav-group__label';
+        label.textContent = g.label;
+        const list = document.createElement('div');
+        list.className = 'du-nav-group__list';
+        matched.forEach((el) => list.appendChild(el));
+        sec.append(label, list);
+        groupsContainer.appendChild(sec);
+      });
+
+      const uncategorized = [...byPath.entries()].filter(([p]) => !usedPaths.has(p)).map(([, v]) => v.item).concat(extra);
+      if (uncategorized.length) {
+        const sec = document.createElement('section');
+        sec.className = 'du-nav-group';
+        const label = document.createElement('div');
+        label.className = 'du-nav-group__label';
+        label.textContent = 'Інше';
+        const list = document.createElement('div');
+        list.className = 'du-nav-group__list';
+        uncategorized.forEach((el) => list.appendChild(el));
+        sec.append(label, list);
+        groupsContainer.appendChild(sec);
+      }
+
+      menuEl.textContent = '';
+      menuEl.appendChild(groupsContainer);
+      inner.appendChild(menuEl);
+    }
+
+    // Footer (Group switcher + User card + Logout)
+    const footer = document.createElement('div');
+    footer.className = 'du-sidebar-footer';
+
+    if (eduBtn) footer.appendChild(eduBtn);
+
+    if (userCard || logoutEl) {
+      const userRow = document.createElement('div');
+      userRow.className = 'du-user-foot';
+      if (userCard) userRow.appendChild(userCard);
+      if (logoutEl) {
+        const link = logoutEl.tagName === 'A' ? logoutEl : (logoutEl.querySelector('a') || logoutEl);
+        if (link && !link.querySelector('.du-logout-icon')) {
+          link.textContent = '';
+          const ico = document.createElement('span');
+          ico.className = 'du-logout-icon';
+          ico.innerHTML = uiIcon('logout');
+          link.title = 'Вийти з кабінету';
+          link.setAttribute('aria-label', 'Вийти з кабінету');
+          link.appendChild(ico);
+        }
+        userRow.appendChild(logoutEl);
+      }
+      footer.appendChild(userRow);
+    }
+
+    if (footer.childElementCount) inner.appendChild(footer);
+
+    aside.appendChild(inner);
+    syncActiveSidebarLink();
+    markProfilePhotoLoading();
+    applyEducationGuard();
+  };
+
+  // =========================================================================
+  // 2. Topbar, Breadcrumbs, Theme Button with Icon, Update Pill & Header
+  // =========================================================================
+
+  const getCurrentMeta = () => {
+    const path = cleanPath(window.location.href);
+    if (ROUTE_META[path]) return ROUTE_META[path];
+    const active = document.querySelector('.menu-aside .menu-link.active');
+    const title = (active?.textContent || document.title || U?.current?.name || 'Кабінет').replace(/\s+/g, ' ').trim();
+    return { title, group: 'Кабінет', sub: '' };
+  };
+
+  const syncTopbar = () => {
+    const meta = getCurrentMeta();
+    const groupEl = document.querySelector('.du-crumb__group');
+    const pageEl = document.querySelector('.du-crumb__page');
+    if (groupEl) groupEl.textContent = meta.group;
+    if (pageEl) pageEl.textContent = meta.title;
+
+    const searchBtn = document.getElementById('du-search-trigger');
+    if (searchBtn) {
+      const kbd = getShortcutLabel();
+      searchBtn.innerHTML = `<span class="du-top-btn__icon">${uiIcon('search')}</span><span class="du-top-btn__label">Пошук</span>${kbd ? `<kbd class="du-kbd">${kbd}</kbd>` : ''}`;
+    }
+
+    const themeBtn = document.getElementById('du-theme-toggle');
+    if (themeBtn) {
+      const dark = document.documentElement.getAttribute('data-du-theme') === 'dark';
+      themeBtn.innerHTML = `<span class="du-top-btn__icon">${dark ? uiIcon('sun') : uiIcon('moon')}</span><span class="du-top-btn__label">Тема</span>`;
+      themeBtn.title = dark ? 'Перемкнути на світлу тему' : 'Перемкнути на темну тему';
+      themeBtn.setAttribute('aria-label', themeBtn.title);
+    }
+
+    const railBtn = document.querySelector('.du-rail-btn');
+    updateRailIcon(railBtn);
+  };
+
+  const mountTopbar = () => {
+    const content = document.querySelector('.site-index .site-content');
+    if (!content) return;
+    if (!content.id) content.id = 'du-main';
+
+    if (!document.querySelector('.du-skip-link')) {
+      const skip = document.createElement('a');
+      skip.className = 'du-skip-link';
+      skip.href = `#${content.id}`;
+      skip.textContent = 'Перейти до основного вмісту';
+      document.body?.prepend(skip);
+    }
+
+    if (!document.querySelector('.du-drawer-backdrop')) {
+      const bd = document.createElement('div');
+      bd.className = 'du-drawer-backdrop';
+      bd.addEventListener('click', () => setDrawerOpen(false));
+      document.body?.appendChild(bd);
     }
 
     if (!content.querySelector('.du-topbar')) {
@@ -151,559 +438,1124 @@
       const left = document.createElement('div');
       left.className = 'du-topbar__left';
 
-      const mobBtn = document.createElement('button');
-      mobBtn.type = 'button';
-      mobBtn.className = 'du-top-btn du-mobile-menu-btn';
-      mobBtn.textContent = 'Меню';
-      mobBtn.setAttribute('aria-label', 'Відкрити меню');
-      mobBtn.addEventListener('click', () => {
-        const open = document.documentElement.getAttribute('data-du-mobile-nav') === 'open';
-        document.documentElement.setAttribute('data-du-mobile-nav', open ? 'closed' : 'open');
+      const burger = document.createElement('button');
+      burger.type = 'button';
+      burger.className = 'du-mobile-burger';
+      burger.setAttribute('aria-label', 'Відкрити меню навігації');
+      burger.innerHTML = uiIcon('menu');
+      burger.addEventListener('click', () => {
+        const open = document.documentElement.getAttribute('data-du-drawer-open') === 'true';
+        setDrawerOpen(!open);
       });
 
-      const title = document.createElement('h1');
-      title.className = 'du-page-title';
-      title.id = 'du-topbar-title';
-      left.append(mobBtn, title);
+      const crumb = document.createElement('nav');
+      crumb.className = 'du-crumb';
+      crumb.setAttribute('aria-label', 'Розділ');
+      const gSpan = document.createElement('span');
+      gSpan.className = 'du-crumb__group';
+      const sep = document.createElement('span');
+      sep.className = 'du-crumb__sep';
+      sep.textContent = '/';
+      const pSpan = document.createElement('span');
+      pSpan.className = 'du-crumb__page';
+      crumb.append(gSpan, sep, pSpan);
+
+      left.append(burger, crumb);
 
       const right = document.createElement('div');
       right.className = 'du-topbar__right';
 
+      const groupChip = document.createElement('span');
+      groupChip.className = 'du-group-chip';
+
       const searchBtn = document.createElement('button');
       searchBtn.type = 'button';
-      searchBtn.className = 'du-top-btn';
+      searchBtn.className = 'du-top-btn du-top-btn--search';
       searchBtn.id = 'du-search-trigger';
       searchBtn.addEventListener('click', () => openCommandPalette());
 
       const studioBtn = document.createElement('button');
       studioBtn.type = 'button';
-      studioBtn.className = 'du-top-btn du-top-btn--accent';
-      studioBtn.innerHTML = `${NAV_ICONS.palette}<span>Студія тем</span>`;
+      studioBtn.className = 'du-studio-trigger du-top-btn--accent';
+      studioBtn.innerHTML = `<span class="du-top-btn__icon">${uiIcon('palette')}</span><span class="du-studio-trigger__label">Студія тем</span>`;
       studioBtn.addEventListener('click', () => window.__DU_STUDIO__?.toggle?.());
 
       const themeBtn = document.createElement('button');
       themeBtn.type = 'button';
       themeBtn.className = 'du-top-btn';
       themeBtn.id = 'du-theme-toggle';
-      themeBtn.setAttribute('aria-label', 'Перемкнути світлу або темну тему');
       themeBtn.addEventListener('click', () => {
         if (!P || !T?.computeTogglePatch) return;
         P.save(T.computeTogglePatch(P.read()));
       });
 
-      right.append(searchBtn, studioBtn, themeBtn);
+      right.append(groupChip, searchBtn, studioBtn, themeBtn);
       bar.append(left, right);
       content.prepend(bar);
-
-      // Show non-intrusive update badge in topbar when a newer GitHub release is available
-      const extApi = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
-      if (extApi?.runtime?.sendMessage) {
-        const showUpdatePill = (info) => {
-          if (!info?.available || bar.querySelector('.du-update-pill')) return;
-          const pill = document.createElement('a');
-          pill.className = 'du-update-pill';
-          pill.href = info.url || 'https://github.com/sashaustro/digital-university-custom-themes/releases/latest';
-          pill.target = '_blank';
-          pill.rel = 'noopener';
-          pill.textContent = `Оновлення v${info.latestVersion}`;
-          right.prepend(pill);
-        };
-        try {
-          const p = extApi.runtime.sendMessage({ type: 'du:check-update', force: false }, showUpdatePill);
-          if (p && typeof p.then === 'function') p.then(showUpdatePill).catch(() => {});
-        } catch {}
-      }
     }
 
     syncTopbar();
+    applyEducationGuard();
   };
 
-  const syncTopbar = () => {
-    const titleEl = document.getElementById('du-topbar-title');
-    if (titleEl) {
-      const activeLink = document.querySelector('.menu-aside .menu-link.active');
-      const heading = (activeLink?.textContent || document.title || getBrand().name).trim();
-      titleEl.textContent = heading;
+  const ensurePageHeader = () => {
+    const content = document.querySelector('.site-index .site-content');
+    if (!content) return;
+
+    const meta = getCurrentMeta();
+    const nativeHead = content.querySelector('.sfee-head, .inp-view__header, .schedule-header, .er-header, .ntr-page__title');
+    if (nativeHead) {
+      content.querySelectorAll('.du-page-head[data-du-injected="true"]').forEach((el) => el.remove());
+      return;
     }
-    const searchBtn = document.getElementById('du-search-trigger');
-    if (searchBtn) {
-      const lbl = getShortcutLabel();
-      searchBtn.innerHTML = `${NAV_ICONS.search}<span>Пошук</span>${lbl ? `<kbd class="du-top-btn__kbd">${lbl}</kbd>` : ''}`;
-    }
-    const themeBtn = document.getElementById('du-theme-toggle');
-    if (themeBtn) {
-      const isDark = document.documentElement.getAttribute('data-du-theme') === 'dark';
-      themeBtn.innerHTML = isDark ? NAV_ICONS.sun : NAV_ICONS.moon;
-      themeBtn.title = isDark ? 'Перемкнути на світлу тему' : 'Перемкнути на темну тему';
+
+    let head = content.querySelector('.du-page-head[data-du-injected="true"]');
+    if (!head) {
+      head = document.createElement('div');
+      head.className = 'du-page-head';
+      head.dataset.duInjected = 'true';
+
+      const titles = document.createElement('div');
+      titles.className = 'du-page-head__titles';
+      const h1 = document.createElement('h1');
+      h1.className = 'du-page-title';
+      h1.textContent = meta.title;
+      titles.appendChild(h1);
+
+      if (meta.sub) {
+        const sub = document.createElement('p');
+        sub.className = 'du-page-head__sub';
+        sub.textContent = meta.sub;
+        titles.appendChild(sub);
+      }
+
+      head.appendChild(titles);
+      const topbar = content.querySelector('.du-topbar');
+      if (topbar) topbar.insertAdjacentElement('afterend', head);
+      else content.prepend(head);
+    } else {
+      const h1 = head.querySelector('.du-page-title');
+      if (h1) h1.textContent = meta.title;
+      const sub = head.querySelector('.du-page-head__sub');
+      if (sub) sub.textContent = meta.sub || '';
     }
   };
 
-  // 2. Command Palette (configurable shortcut: Ctrl+K & /, Ctrl+Shift+F, Alt+K, or off; NEVER hijacks Ctrl+F)
-  let cmdBackdrop = null;
+  const dropRedundantInjectedHeader = () => {
+    const content = document.querySelector('.site-index .site-content');
+    if (!content) return;
+    const injected = content.querySelector('.du-page-head[data-du-injected="true"]');
+    if (!injected) return;
+
+    const hasNativeHeading = [...content.children].some((el) => {
+      if (el === injected || el.classList.contains('du-topbar')) return false;
+      if (el.matches('h1, h2, .sfee-head, .inp-view__header, .schedule-header, .er-header, .ntr-page')) return true;
+      return Boolean(el.querySelector('h1, .sfee-head__title, .inp-view__title, .schedule-header, .er-header, .ntr-page__title'));
+    });
+
+    if (hasNativeHeading) injected.remove();
+  };
+
+  // =========================================================================
+  // 3. Release Update Checker (Extension & Userscript Parity)
+  // =========================================================================
+
+  let updateChecked = false;
+  const checkUpdateNotice = () => {
+    if (updateChecked) return;
+    updateChecked = true;
+
+    const barRight = document.querySelector('.du-topbar__right');
+    if (!barRight || barRight.querySelector('.du-update-pill')) return;
+
+    const renderPill = (info) => {
+      if (!info?.available || !info.latestVersion || barRight.querySelector('.du-update-pill')) return;
+      try {
+        if (localStorage.getItem(DISMISS_KEY) === String(info.latestVersion)) return;
+      } catch {}
+
+      const pill = document.createElement('div');
+      pill.className = 'du-update-pill';
+
+      const a = document.createElement('a');
+      a.className = 'du-update-pill__link';
+      a.href = info.url || RELEASES_URL;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = `Доступне оновлення v${info.latestVersion}`;
+
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'du-update-pill__dismiss';
+      dismiss.setAttribute('aria-label', 'Приховати сповіщення про оновлення');
+      dismiss.textContent = '×';
+      dismiss.addEventListener('click', () => {
+        try { localStorage.setItem(DISMISS_KEY, String(info.latestVersion)); } catch {}
+        pill.remove();
+      });
+
+      pill.append(a, dismiss);
+      barRight.prepend(pill);
+    };
+
+    const api = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
+    if (api?.runtime?.sendMessage) {
+      try {
+        const res = api.runtime.sendMessage({ type: 'du:check-update', force: false }, renderPill);
+        if (res && typeof res.then === 'function') res.then(renderPill).catch(() => {});
+      } catch {}
+      return;
+    }
+
+    // Userscript fallback: check GitHub releases once every 6h
+    const currentVer = window.__DU_VERSION__;
+    if (!currentVer) return;
+    const isNewer = (a, b) => {
+      const pa = String(a).replace(/^v/i, '').split('.').map(Number);
+      const pb = String(b).replace(/^v/i, '').split('.').map(Number);
+      for (let i = 0; i < 3; i += 1) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return true;
+        if ((pa[i] || 0) < (pb[i] || 0)) return false;
+      }
+      return false;
+    };
+
+    try {
+      const cached = JSON.parse(localStorage.getItem('du_us_update_cache') || 'null');
+      if (cached && Date.now() - cached.checkedAt < 6 * 3600 * 1000) {
+        renderPill(cached);
+        return;
+      }
+    } catch {}
+
+    fetch(`https://api.github.com/repos/${REPO_SLUG}/releases/latest`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.tag_name) return;
+        const latestVersion = String(data.tag_name).replace(/^v/i, '').trim();
+        const info = {
+          available: isNewer(latestVersion, currentVer),
+          latestVersion,
+          url: data.html_url || RELEASES_URL,
+          checkedAt: Date.now()
+        };
+        try { localStorage.setItem('du_us_update_cache', JSON.stringify(info)); } catch {}
+        renderPill(info);
+      })
+      .catch(() => {});
+  };
+
+  // =========================================================================
+  // 4. Native <dialog> Command Palette (Respects User Shortcut Choice)
+  // =========================================================================
+
+  let cmdDialog = null;
   let cmdInput = null;
   let cmdList = null;
   let cmdIdx = 0;
+  let cmdFiltered = [];
 
-  const collectCommands = () => {
+  const getCommandItems = () => {
     const items = [];
     document.querySelectorAll('.menu-aside .menu-link[href]').forEach((a) => {
-      const label = a.textContent.trim();
-      if (label) items.push({ label, action: () => { window.location.href = a.href; } });
+      const label = a.textContent.replace(/\s+/g, ' ').trim();
+      const group = a.closest('.du-nav-group')?.querySelector('.du-nav-group__label')?.textContent || 'Кабінет';
+      if (label) {
+        items.push({
+          label,
+          group,
+          icon: routeIcon(a.href),
+          action: () => { a.click(); }
+        });
+      }
     });
-    items.push({ label: 'Відкрити Студію тем і кольорів', action: () => window.__DU_STUDIO__?.open?.() });
+    items.push({
+      label: 'Відкрити Студію тем і кольорів',
+      group: 'Студія',
+      icon: uiIcon('palette'),
+      action: () => window.__DU_STUDIO__?.open?.()
+    });
     items.push({
       label: 'Перемкнути світлу / темну тему',
-      action: () => { if (P && T?.computeTogglePatch) P.save(T.computeTogglePatch(P.read())); }
+      group: 'Оформлення',
+      icon: document.documentElement.getAttribute('data-du-theme') === 'dark' ? uiIcon('sun') : uiIcon('moon'),
+      action: () => {
+        if (P && T?.computeTogglePatch) P.save(T.computeTogglePatch(P.read()));
+      }
     });
     items.push({
-      label: 'Згорнути / розгорнути бокове меню',
-      action: () => { const cur = P?.read?.(); P?.save?.({ collapsed: !cur?.collapsed }); }
+      label: 'Згорнути / розгорнути бічне меню',
+      group: 'Інтерфейс',
+      icon: uiIcon('collapse'),
+      action: () => {
+        if (P) P.save({ collapsed: !P.read().collapsed });
+      }
     });
     return items;
   };
 
-  const renderCommands = (q = '') => {
-    if (!cmdList) return;
-    const query = q.trim().toLowerCase();
-    const list = collectCommands().filter((c) => !query || c.label.toLowerCase().includes(query));
-    cmdIdx = 0;
+  const renderCommandList = () => {
+    if (!cmdList || !cmdInput) return;
+    const q = cmdInput.value.trim().toLowerCase();
+    const all = getCommandItems();
+    cmdFiltered = q ? all.filter((i) => i.label.toLowerCase().includes(q) || i.group.toLowerCase().includes(q)) : all;
+    if (cmdIdx >= cmdFiltered.length) cmdIdx = 0;
+
     cmdList.textContent = '';
-    list.forEach((item, idx) => {
+    if (!cmdFiltered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'du-cmd__empty';
+      empty.textContent = 'Нічого не знайдено';
+      cmdList.appendChild(empty);
+      return;
+    }
+
+    cmdFiltered.forEach((item, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'du-cmd__item' + (idx === 0 ? ' is-selected' : '');
-      btn.textContent = item.label;
-      btn.addEventListener('click', () => { closeCommandPalette(); item.action(); });
+      btn.className = 'du-cmd__item';
+      btn.setAttribute('aria-selected', String(idx === cmdIdx));
+
+      const ico = document.createElement('span');
+      ico.className = 'du-cmd__item-icon';
+      ico.innerHTML = item.icon;
+
+      const lbl = document.createElement('span');
+      lbl.className = 'du-cmd__item-label';
+      lbl.textContent = item.label;
+
+      const grp = document.createElement('span');
+      grp.className = 'du-cmd__item-group';
+      grp.textContent = item.group;
+
+      btn.append(ico, lbl, grp);
+      btn.addEventListener('click', () => {
+        closeCommandPalette();
+        item.action();
+      });
       cmdList.appendChild(btn);
     });
   };
 
-  const moveCmdSelection = (delta) => {
-    const items = [...(cmdList?.querySelectorAll('.du-cmd__item') || [])];
-    if (!items.length) return;
-    cmdIdx = (cmdIdx + delta + items.length) % items.length;
-    items.forEach((el, i) => el.classList.toggle('is-selected', i === cmdIdx));
-    items[cmdIdx].scrollIntoView({ block: 'nearest' });
-  };
+  const ensureCommandDialog = () => {
+    if (cmdDialog) return;
+    cmdDialog = document.createElement('dialog');
+    cmdDialog.className = 'du-cmd-dialog';
+    cmdDialog.setAttribute('aria-label', 'Швидка навігація кабінетом');
 
-  const ensureCommandPalette = () => {
-    if (cmdBackdrop) return;
-    cmdBackdrop = document.createElement('div');
-    cmdBackdrop.className = 'du-cmd-backdrop';
-    cmdBackdrop.hidden = true;
-    cmdBackdrop.inert = true;
-
-    const modal = document.createElement('div');
-    modal.className = 'du-cmd';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-label', 'Швидкий пошук');
+    const wrap = document.createElement('div');
+    wrap.className = 'du-cmd__search-wrap';
+    wrap.innerHTML = uiIcon('search');
 
     cmdInput = document.createElement('input');
     cmdInput.type = 'search';
     cmdInput.className = 'du-cmd__input';
     cmdInput.placeholder = 'Перейти до розділу або дії...';
-    cmdInput.addEventListener('input', () => renderCommands(cmdInput.value));
-    cmdInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeCommandPalette();
-      else if (e.key === 'ArrowDown') { e.preventDefault(); moveCmdSelection(1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); moveCmdSelection(-1); }
-      else if (e.key === 'Enter') {
-        const sel = cmdList?.querySelector('.du-cmd__item.is-selected') || cmdList?.querySelector('.du-cmd__item');
-        if (sel) sel.click();
-      }
-    });
 
     cmdList = document.createElement('div');
     cmdList.className = 'du-cmd__list';
-    modal.append(cmdInput, cmdList);
-    cmdBackdrop.appendChild(modal);
-    cmdBackdrop.addEventListener('click', (e) => { if (e.target === cmdBackdrop) closeCommandPalette(); });
-    document.body.appendChild(cmdBackdrop);
+
+    wrap.appendChild(cmdInput);
+    cmdDialog.append(wrap, cmdList);
+    document.body.appendChild(cmdDialog);
+
+    cmdDialog.addEventListener('click', (e) => {
+      if (e.target === cmdDialog) closeCommandPalette();
+    });
+
+    cmdInput.addEventListener('input', () => {
+      cmdIdx = 0;
+      renderCommandList();
+    });
+
+    cmdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cmdFiltered.length) cmdIdx = (cmdIdx + 1) % cmdFiltered.length;
+        renderCommandList();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdFiltered.length) cmdIdx = (cmdIdx - 1 + cmdFiltered.length) % cmdFiltered.length;
+        renderCommandList();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = cmdFiltered[cmdIdx];
+        if (chosen) {
+          closeCommandPalette();
+          chosen.action();
+        }
+      }
+    });
   };
 
-  const openCommandPalette = () => {
+  function openCommandPalette() {
     if (!isEnabled()) return;
-    ensureCommandPalette();
-    cmdBackdrop.hidden = false;
-    cmdBackdrop.inert = false;
+    ensureCommandDialog();
     cmdInput.value = '';
-    renderCommands('');
+    cmdIdx = 0;
+    renderCommandList();
+    if (!cmdDialog.open) {
+      if (typeof cmdDialog.showModal === 'function') cmdDialog.showModal();
+      else cmdDialog.setAttribute('open', '');
+    }
     cmdInput.focus();
-  };
+  }
 
-  const closeCommandPalette = () => {
-    if (!cmdBackdrop) return;
-    cmdBackdrop.hidden = true;
-    cmdBackdrop.inert = true;
-  };
+  function closeCommandPalette() {
+    if (!cmdDialog) return;
+    if (cmdDialog.open && typeof cmdDialog.close === 'function') cmdDialog.close();
+    else cmdDialog.removeAttribute('open');
+  }
 
   document.addEventListener('keydown', (e) => {
     if (!isEnabled()) return;
-    if (e.key === 'Escape' && document.documentElement.getAttribute('data-du-mobile-nav') === 'open') {
-      document.documentElement.setAttribute('data-du-mobile-nav', 'closed');
-      return;
-    }
-
     const sc = P?.read?.()?.uiPrefs?.searchShortcut || 'ctrl+k';
     if (sc === 'off') return;
 
-    const tag = (document.activeElement?.tagName || '').toLowerCase();
-    const inEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable;
+    const k = e.key.toLowerCase();
+    // Never hijack plain Ctrl+F / Cmd+F native browser search
+    if (k === 'f' && (e.ctrlKey || e.metaKey) && !e.shiftKey) return;
 
-    const matchCtrlK = sc === 'ctrl+k' && ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k');
-    const matchSlash = sc === 'ctrl+k' && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/';
-    const matchCtrlShiftF = sc === 'ctrl+shift+f' && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f';
-    const matchAltK = sc === 'alt+k' && e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'k';
+    const target = e.target;
+    const inInput = target && (target.matches('input, textarea, select') || target.isContentEditable);
 
-    if (matchCtrlK || matchSlash || matchCtrlShiftF || matchAltK) {
+    let matched = false;
+    if (sc === 'ctrl+k') {
+      matched = ((e.ctrlKey || e.metaKey) && k === 'k') || (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !inInput);
+    } else if (sc === 'ctrl+shift+f') {
+      matched = (e.ctrlKey || e.metaKey) && e.shiftKey && k === 'f';
+    } else if (sc === 'alt+k') {
+      matched = e.altKey && k === 'k';
+    }
+
+    if (matched) {
       e.preventDefault();
-      if (cmdBackdrop && !cmdBackdrop.hidden) closeCommandPalette();
+      if (cmdDialog?.open) closeCommandPalette();
       else openCommandPalette();
     }
   });
 
-  // 3. Schedule: Auto-Hide Empty Weekend + Inline Time Column Toggle
-  const enhanceSchedule = () => {
-    const sched = document.getElementById('schedule');
-    if (!sched) return;
+  // =========================================================================
+  // 5. Schedule Page Enhancer (/student/schedule)
+  // =========================================================================
 
-    sched.querySelectorAll('.schedule-wrapper').forEach((wrap) => {
-      const rows = [...wrap.querySelectorAll('.grid-row')];
-      if (!rows.length) return;
-      const hasSat = rows.some((r) => (r.children[6]?.querySelector('.pair-card')));
-      const hasSun = rows.some((r) => (r.children[7]?.querySelector('.pair-card')));
-      wrap.classList.toggle('du-hide-weekend', !hasSat && !hasSun);
-      wrap.classList.toggle('du-hide-sunday', hasSat && !hasSun);
+  const DAY_SHORT_MAP = {
+    'понеділок': 'Пн',
+    'вівторок': 'Вт',
+    'середа': 'Ср',
+    'четвер': 'Чт',
+    'пʼятниця': 'Пт',
+    'п\'ятниця': 'Пт',
+    'субота': 'Сб',
+    'неділя': 'Нд',
+    'усі': 'Усі',
+    'всі': 'Усі'
+  };
+
+  const enhanceScheduleNotes = (rootEl) => {
+    rootEl.querySelectorAll('.pair-description-note').forEach((note) => {
+      if (note.dataset.duNoteEnhanced === 'true') return;
+      note.dataset.duNoteEnhanced = 'true';
+
+      const rawHtml = note.innerHTML;
+      const rawText = (note.innerText || note.textContent || '').trim();
+      if (!rawText) return;
+
+      const urls = [...new Set((rawText.match(/https?:\/\/[^\s<>"')]+/gi) || []).map((u) => u.replace(/[.,;]+$/, '')))];
+      let cleaned = rawText;
+      urls.forEach((u) => { cleaned = cleaned.split(u).join(' '); });
+      cleaned = cleaned.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+
+      const viewClean = document.createElement('div');
+      viewClean.className = 'du-note-clean';
+      if (cleaned) {
+        const textNode = document.createElement('div');
+        textNode.textContent = cleaned;
+        viewClean.appendChild(textNode);
+      }
+
+      if (urls.length) {
+        const chips = document.createElement('div');
+        chips.className = 'du-note-chips';
+        urls.forEach((url) => {
+          const a = document.createElement('a');
+          a.className = 'du-note-chip';
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          let label = 'Посилання';
+          if (/zoom\.us/i.test(url)) label = 'Zoom';
+          else if (/meet\.google/i.test(url)) label = 'Google Meet';
+          else if (/classroom\.google/i.test(url)) label = 'Classroom';
+          else if (/t\.me|telegram/i.test(url)) label = 'Telegram';
+          else if (/youtube\.com|youtu\.be/i.test(url)) label = 'YouTube';
+          a.textContent = label;
+          chips.appendChild(a);
+        });
+        viewClean.appendChild(chips);
+      }
+
+      const rawWrap = document.createElement('div');
+      rawWrap.innerHTML = rawHtml;
+      rawWrap.hidden = true;
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'du-note-toggle';
+      toggleBtn.textContent = 'Оригінал нотатки';
+      toggleBtn.addEventListener('click', () => {
+        const showingRaw = !rawWrap.hidden;
+        rawWrap.hidden = showingRaw;
+        viewClean.hidden = !showingRaw;
+        toggleBtn.textContent = showingRaw ? 'Оригінал нотатки' : 'Охайний вигляд';
+      });
+
+      note.textContent = '';
+      note.append(viewClean, rawWrap, toggleBtn);
     });
+  };
 
-    sched.querySelectorAll('.grid-row > .grid-cell:first-child').forEach((cell) => {
-      if (cell.classList.contains('du-time-cell-ready')) return;
-      const raw = cell.textContent || '';
-      let startStr = '';
-      let endStr = '';
-      const colonTimes = raw.match(/\b\d{1,2}[:.]\d{2}\b/g);
-      if (colonTimes && colonTimes.length >= 2) {
-        startStr = colonTimes[0].replace('.', ':');
-        endStr = colonTimes[1].replace('.', ':');
-      } else {
-        const parts = raw.match(/\b\d{2}\b/g);
-        if (parts && parts.length >= 4) {
-          startStr = `${parts[0]}:${parts[1]}`;
-          endStr = `${parts[2]}:${parts[3]}`;
+  let scheduleObserver = null;
+  const enhanceSchedulePage = () => {
+    const root = document.getElementById('schedule');
+    if (!root) return;
+
+    // Fix host apostrophe artifact in weekday titles without flattening child <small> elements
+    root.querySelectorAll('.day-filter-btn, .grid-header-row > *, .day-section h3, .day-section h4').forEach((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.includes('`')) {
+          node.nodeValue = node.nodeValue.replace(/`/g, '’');
         }
       }
-      if (!startStr || !endStr) return;
+    });
 
+    // Respect user table/list view choice on mobile screens
+    const viewButtons = [...root.querySelectorAll('.view-switcher button, .table-list-btn')];
+    const tableBtn = viewButtons.find((b) => /таблиц/i.test(b.textContent || ''));
+    const listBtn = viewButtons.find((b) => /список/i.test(b.textContent || ''));
+    if (tableBtn && listBtn && !root.dataset.duViewBound) {
+      root.dataset.duViewBound = 'true';
+      tableBtn.addEventListener('click', () => {
+        try { sessionStorage.setItem('du_sched_view', 'table'); } catch {}
+      });
+      listBtn.addEventListener('click', () => {
+        try { sessionStorage.setItem('du_sched_view', 'list'); } catch {}
+      });
+      let savedView = '';
+      try { savedView = sessionStorage.getItem('du_sched_view') || ''; } catch {}
+      if (!savedView && window.innerWidth < 820 && !listBtn.classList.contains('active')) {
+        listBtn.click();
+      } else if (savedView === 'table' && !tableBtn.classList.contains('active')) {
+        tableBtn.click();
+      }
+    }
+
+    // Add 08:30 inline toggle in view switcher
+    const switcher = root.querySelector('.view-switcher');
+    if (switcher && !switcher.querySelector('.du-time-mode-btn')) {
+      const timeBtn = document.createElement('button');
+      timeBtn.type = 'button';
+      timeBtn.className = 'du-time-mode-btn';
+      timeBtn.innerHTML = `${uiIcon('clock')}<span>08:30</span>`;
+      timeBtn.title = 'Перемкнути формат часу (компактний або вертикальний)';
+      timeBtn.addEventListener('click', () => {
+        if (!P) return;
+        const cur = P.read();
+        const nextFmt = cur.uiPrefs?.timeFormat === 'stacked' ? 'inline' : 'stacked';
+        P.save({ uiPrefs: { ...(cur.uiPrefs || {}), timeFormat: nextFmt } });
+      });
+      switcher.prepend(timeBtn);
+    }
+
+    // Format time cells for inline toggle
+    root.querySelectorAll('.schedule-grid .time-cell').forEach((cell) => {
+      if (cell.classList.contains('du-time-cell-parsed')) return;
+      const nums = (cell.textContent || '').match(/\d{1,2}/g);
+      if (!nums || nums.length < 4) return;
+
+      cell.classList.add('du-time-cell-parsed');
       const orig = document.createElement('div');
       orig.className = 'du-time-orig';
       while (cell.firstChild) orig.appendChild(cell.firstChild);
 
       const inline = document.createElement('div');
       inline.className = 'du-time-inline';
-      const s = document.createElement('span');
-      s.className = 'du-time-inline__start';
-      s.textContent = startStr;
-      const mid = document.createElement('span');
-      mid.className = 'du-time-inline__mid';
-      const l1 = document.createElement('span');
-      l1.className = 'du-time-inline__line';
-      const clk = document.createElement('span');
-      clk.className = 'du-time-inline__clock';
-      clk.innerHTML = NAV_ICONS.clock;
-      const l2 = document.createElement('span');
-      l2.className = 'du-time-inline__line';
-      mid.append(l1, clk, l2);
-      const e = document.createElement('span');
-      e.className = 'du-time-inline__end';
-      e.textContent = endStr;
-      inline.append(s, mid, e);
+      const sSpan = document.createElement('span');
+      sSpan.className = 'du-time-inline__start';
+      sSpan.textContent = `${nums[0].padStart(2, '0')}:${nums[1].padStart(2, '0')}`;
+      const eSpan = document.createElement('span');
+      eSpan.className = 'du-time-inline__end';
+      eSpan.textContent = `${nums[2].padStart(2, '0')}:${nums[3].padStart(2, '0')}`;
+      inline.append(sSpan, eSpan);
 
       cell.append(orig, inline);
-      cell.classList.add('du-time-cell-ready');
     });
 
-    const toolbar = sched.querySelector('.table-list');
-    if (toolbar && !toolbar.querySelector('#du-time-mode-btn')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'du-time-mode-btn';
-      btn.className = 'du-time-mode-btn';
-      btn.title = 'Перемкнути формат часу (08:30 в рядок або стовпчик)';
-      btn.setAttribute('aria-label', 'Формат часу в розкладі');
-      btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
-      const syncBtn = () => {
-        const isInline = (P?.read?.()?.uiPrefs?.timeFormat || 'inline') === 'inline';
-        btn.setAttribute('aria-pressed', String(isInline));
-      };
-      syncBtn();
-      btn.addEventListener('click', () => {
-        const cur = P?.read?.();
-        const nextFmt = (cur?.uiPrefs?.timeFormat || 'inline') === 'inline' ? 'stacked' : 'inline';
-        P?.save?.({ uiPrefs: { ...(cur?.uiPrefs || {}), timeFormat: nextFmt } });
-        syncBtn();
+    // Hide empty weekend tracks per week pane
+    root.querySelectorAll('.schedule-week-pane').forEach((pane) => {
+      const grid = pane.querySelector('.schedule-grid');
+      if (!grid) return;
+      const rows = [...grid.querySelectorAll('.grid-row')];
+      if (!rows.length) return;
+
+      const hasSat = rows.some((r) => {
+        const c = r.children[6];
+        return c && c.querySelector('.pair-card');
       });
-      toolbar.prepend(btn);
+      const hasSun = rows.some((r) => {
+        const c = r.children[7];
+        return c && c.querySelector('.pair-card');
+      });
+
+      grid.classList.toggle('du-hide-weekend', !hasSat && !hasSun);
+      grid.classList.toggle('du-hide-sunday', hasSat && !hasSun);
+    });
+
+    // Responsive short day labels + active day section class sync
+    root.querySelectorAll('.day-filter-btn').forEach((btn) => {
+      if (!btn.querySelector('.du-day-full')) {
+        const fullText = btn.textContent.replace(/\s+/g, ' ').trim();
+        const shortText = DAY_SHORT_MAP[fullText.toLowerCase()] || fullText.slice(0, 2);
+        btn.textContent = '';
+        const f = document.createElement('span');
+        f.className = 'du-day-full';
+        f.textContent = fullText;
+        const s = document.createElement('span');
+        s.className = 'du-day-short';
+        s.textContent = shortText;
+        btn.append(f, s);
+      }
+      if (!btn.dataset.duDayHooked) {
+        btn.dataset.duDayHooked = 'true';
+        btn.addEventListener('click', () => setTimeout(() => syncActiveDaySection(root), 0));
+      }
+    });
+
+    syncActiveDaySection(root);
+    enhanceScheduleNotes(root);
+
+    if (!scheduleObserver) {
+      scheduleObserver = new MutationObserver(() => enhanceSchedulePage());
+      scheduleObserver.observe(root, { childList: true, subtree: true });
     }
   };
 
-  // 4. Individual Plan: GPA Calculator + Filter Chips + Grade Tier Highlighting
-  const extractGradeScore = (cell) => {
-    const raw = (cell?.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!raw) return null;
-    const m = raw.match(/(?:^|[^\d.])(100|[1-9]\d?)(?:\s*(?:\/100|\(|[A-FXE]\b|балів|бал|$))/i);
-    if (!m) return null;
-    const val = Number(m[1]);
-    return val >= 1 && val <= 100 ? val : null;
-  };
-
-  const enhanceIndividualPlan = () => {
-    const root = document.querySelector('.inp-student');
-    if (!root || root.querySelector('#du-plan-gpa')) return;
-
-    const rows = [...root.querySelectorAll('table tbody tr')].filter((tr) => !tr.classList.contains('inp-block-row') && !tr.classList.contains('inp-total-row'));
-    if (!rows.length) return;
-
-    let sumScores = 0;
-    let gradedCount = 0;
-    let weightedSum = 0;
-    let gradedCredits = 0;
-    let totalCredits = 0;
-
-    const rowMeta = rows.map((tr) => {
-      const cells = [...tr.querySelectorAll('td')];
-      const creditCell = cells.find((td) => /^\s*\d+(?:[.,]\d+)?\s*$/.test(td.textContent || '') && Number(td.textContent.replace(',', '.')) <= 30);
-      const credits = creditCell ? Number(creditCell.textContent.replace(',', '.')) : 0;
-      if (credits > 0) totalCredits += credits;
-
-      const gradeCell = cells[cells.length - 1];
-      const score = extractGradeScore(gradeCell);
-      if (score !== null) {
-        sumScores += score;
-        gradedCount += 1;
-        if (credits > 0) {
-          weightedSum += score * credits;
-          gradedCredits += credits;
-        }
-        const tier = score >= 90 ? 'high' : (score >= 75 ? 'good' : (score >= 60 ? 'mid' : 'fail'));
-        if (gradeCell) {
-          const badge = gradeCell.querySelector('strong, b, span') || gradeCell;
-          badge.setAttribute('data-du-grade-tier', tier);
-        }
-      }
-      return { tr, score, text: (tr.textContent || '').toLowerCase() };
+  function syncActiveDaySection(root) {
+    const activeBtn = root.querySelector('.day-filter-btn.active[data-day]');
+    const activeDay = activeBtn?.getAttribute('data-day');
+    root.querySelectorAll('.day-section').forEach((sec) => {
+      const match = !activeDay || activeDay === 'all' || sec.getAttribute('data-day') === activeDay;
+      sec.classList.toggle('du-day-active', match);
     });
+  }
 
-    const gpaBar = document.createElement('section');
-    gpaBar.id = 'du-plan-gpa';
-    gpaBar.className = 'du-gpa-bar';
-    const avg = gradedCount ? (sumScores / gradedCount).toFixed(1) : '0.0';
-    const weighted = gradedCredits > 0 ? (weightedSum / gradedCredits).toFixed(1) : avg;
+  // =========================================================================
+  // 6. Session Page (/student/session) - Semester Header, GPA & Tooltips
+  // =========================================================================
 
-    [
-      { label: 'Зважений GPA', val: weighted, accent: true },
-      { label: 'Середній бал', val: avg },
-      { label: 'Оцінено предметів', val: String(gradedCount) },
-      { label: 'Кредитів у плані', val: totalCredits.toFixed(1) }
-    ].forEach((st) => {
-      const card = document.createElement('div');
-      card.className = 'du-gpa-stat';
-      const l = document.createElement('span');
-      l.className = 'du-gpa-stat__label';
-      l.textContent = st.label;
-      const v = document.createElement('span');
-      v.className = 'du-gpa-stat__val' + (st.accent ? ' du-gpa-stat__val--accent' : '');
-      v.textContent = st.val;
-      card.append(l, v);
-      gpaBar.appendChild(card);
-    });
-
-    const tools = document.createElement('div');
-    tools.id = 'du-plan-tools';
-    tools.className = 'du-plan-tools';
-
-    const search = document.createElement('input');
-    search.type = 'search';
-    search.className = 'du-plan-search';
-    search.placeholder = 'Пошук дисципліни в індивідуальному плані...';
-    search.setAttribute('aria-label', 'Пошук дисципліни');
-
-    let activeFilter = 'all';
-    const chipsWrap = document.createElement('div');
-    chipsWrap.className = 'du-plan-chips';
-    const filters = [
-      { id: 'all', label: 'Усі' },
-      { id: 'graded', label: 'З оцінкою' },
-      { id: 'ungraded', label: 'Без оцінки' },
-      { id: 'fail', label: 'Борги (<60)' }
-    ];
-
-    const applyFilter = () => {
-      const q = search.value.trim().toLowerCase();
-      rowMeta.forEach(({ tr, score, text }) => {
-        const matchQ = !q || text.includes(q);
-        let matchF = true;
-        if (activeFilter === 'graded') matchF = score !== null;
-        else if (activeFilter === 'ungraded') matchF = score === null;
-        else if (activeFilter === 'fail') matchF = score !== null && score < 60;
-        tr.classList.toggle('du-plan-row-hidden', !(matchQ && matchF));
-      });
-    };
-
-    filters.forEach((f) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'du-plan-chip';
-      btn.textContent = f.label;
-      btn.setAttribute('aria-pressed', String(f.id === activeFilter));
-      btn.addEventListener('click', () => {
-        activeFilter = f.id;
-        chipsWrap.querySelectorAll('.du-plan-chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        applyFilter();
-      });
-      chipsWrap.appendChild(btn);
-    });
-
-    search.addEventListener('input', applyFilter);
-    tools.append(search, chipsWrap);
-
-    root.prepend(tools);
-    root.prepend(gpaBar);
-  };
-
-  // 5. Session Page GPA Summary (reacts to AJAX semester loads)
   let sessionObserver = null;
   const enhanceSessionPage = () => {
-    const block = document.querySelector('.session-block');
-    const container = block?.querySelector('#pointsContainer');
-    if (!block || !container) return;
+    const container = document.getElementById('pointsContainer');
+    if (!container) return;
 
-    const recalc = () => {
+    // Move semester selector button into page header slot
+    const semBtn = document.querySelector('.semester-button');
+    const head = document.querySelector('.du-page-head[data-du-injected="true"]');
+    if (semBtn && head && !head.contains(semBtn)) {
+      let actions = head.querySelector('.du-page-head__actions');
+      if (!actions) {
+        actions = document.createElement('div');
+        actions.className = 'du-page-head__actions';
+        head.appendChild(actions);
+      }
+      actions.appendChild(semBtn);
+    }
+
+    const syncPoints = () => {
+      const children = [...container.children];
+      const hasItems = children.some((el) => !el.classList.contains('loader'));
+      container.setAttribute('aria-busy', String(!hasItems));
+
       const cards = [...container.querySelectorAll('.point-item')];
-      let bar = block.querySelector('#du-session-gpa');
-      if (!cards.length) {
-        if (bar) bar.remove();
+      let sum = 0;
+      let graded = 0;
+      let total = cards.length;
+      let countA = 0;
+      let countB = 0;
+      let countC = 0;
+
+      cards.forEach((card) => {
+        // Expand terse control type badge via data-tooltip
+        card.querySelectorAll('.edu-component[data-tooltip]').forEach((badge) => {
+          const tip = (badge.getAttribute('data-tooltip') || '').trim();
+          const cur = (badge.textContent || '').trim();
+          if (tip && cur.length <= 4 && !badge.dataset.duExpanded) {
+            badge.dataset.duExpanded = 'true';
+            badge.textContent = tip;
+          }
+        });
+
+        card.querySelectorAll('.is-selective').forEach((sel) => {
+          if ((sel.textContent || '').trim() === 'В') sel.textContent = 'Вибіркова';
+        });
+
+        const ptsText = card.querySelector('.point, .chart-point')?.textContent || '';
+        const m = ptsText.match(/(\d+(?:[.,]\d+)?)/);
+        const score = m ? parseFloat(m[1].replace(',', '.')) : NaN;
+
+        let tier = 'none';
+        if (Number.isFinite(score)) {
+          sum += score;
+          graded += 1;
+          if (score >= 90) { tier = 'excellent'; countA += 1; }
+          else if (score >= 74) { tier = 'good'; countB += 1; }
+          else if (score >= 60) { tier = 'satisfactory'; countC += 1; }
+          else tier = 'fail';
+        }
+        card.setAttribute('data-du-grade-tier', tier);
+      });
+
+      let gpaBar = document.querySelector('.du-gpa-bar[data-du-session-bar="true"]');
+      if (!total) {
+        gpaBar?.remove();
         return;
       }
-      let sum = 0;
-      let count = 0;
-      cards.forEach((card) => {
-        const ptEl = card.querySelector('.inner-points .point') || card.querySelector('.point');
-        const val = extractGradeScore(ptEl);
-        if (val !== null) {
-          sum += val;
-          count += 1;
-          const tier = val >= 90 ? 'high' : (val >= 75 ? 'good' : (val >= 60 ? 'mid' : 'fail'));
-          card.setAttribute('data-du-grade', tier);
-        }
-      });
-      if (!count) return;
 
-      if (!bar) {
-        bar = document.createElement('section');
-        bar.id = 'du-session-gpa';
-        bar.className = 'du-gpa-bar';
-        container.parentElement.insertBefore(bar, container);
+      if (!gpaBar) {
+        gpaBar = document.createElement('div');
+        gpaBar.className = 'du-gpa-bar';
+        gpaBar.dataset.duSessionBar = 'true';
+        container.parentElement.insertBefore(gpaBar, container);
       }
-      bar.textContent = '';
-      [
-        { label: 'Середній бал семестру', val: (sum / count).toFixed(1), accent: true },
-        { label: 'Предметів з оцінкою', val: `${count} / ${cards.length}` }
-      ].forEach((st) => {
+
+      const avg = graded ? (sum / graded).toFixed(1) : '-';
+      const cardsData = [
+        { label: 'Середній бал семестру', value: avg, meta: graded ? 'за 100-бальною шкалою' : 'ще немає оцінок' },
+        { label: 'Оцінено дисциплін', value: `${graded} / ${total}`, meta: `A: ${countA} | B-C: ${countB} | D-E: ${countC}` }
+      ];
+
+      gpaBar.textContent = '';
+      cardsData.forEach((d) => {
         const card = document.createElement('div');
-        card.className = 'du-gpa-stat';
+        card.className = 'du-gpa-card';
         const l = document.createElement('span');
-        l.className = 'du-gpa-stat__label';
-        l.textContent = st.label;
-        const v = document.createElement('span');
-        v.className = 'du-gpa-stat__val' + (st.accent ? ' du-gpa-stat__val--accent' : '');
-        v.textContent = st.val;
-        card.append(l, v);
-        bar.appendChild(card);
+        l.className = 'du-gpa-card__label';
+        l.textContent = d.label;
+        const v = document.createElement('strong');
+        v.className = 'du-gpa-card__value';
+        v.textContent = d.value;
+        const mEl = document.createElement('span');
+        mEl.className = 'du-gpa-card__meta';
+        mEl.textContent = d.meta;
+        card.append(l, v, mEl);
+        gpaBar.appendChild(card);
       });
     };
 
-    recalc();
+    syncPoints();
     if (!sessionObserver) {
-      sessionObserver = new MutationObserver(recalc);
+      sessionObserver = new MutationObserver(syncPoints);
       sessionObserver.observe(container, { childList: true });
     }
   };
 
-  // 6. Electives: Collapse long instruction/algorithm blocks + Tame host #loading-indicator
-  const enhanceElectives = () => {
+  // =========================================================================
+  // 7. Individual Plan (/student/individual-plan) - Weighted GPA & 6 Filters
+  // =========================================================================
+
+  const enhanceIndividualPlanPage = () => {
+    const wrap = document.querySelector('.inp-student');
+    if (!wrap || wrap.dataset.duEnhanced === 'true') return;
+    wrap.dataset.duEnhanced = 'true';
+
+    // Clean empty schedule strings
+    wrap.querySelectorAll('.inp-schedule__empty').forEach((el) => {
+      if (!el.textContent.trim()) el.textContent = 'Не заплановано';
+    });
+
+    const rows = [...wrap.querySelectorAll('.inp-table tbody tr:not(.inp-total-row)')];
+    if (!rows.length) return;
+
+    let weightedSum = 0;
+    let gradedCredits = 0;
+    let totalCredits = 0;
+    let passedCount = 0;
+    let failedCount = 0;
+    const ects = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+
+    rows.forEach((tr) => {
+      const rowText = (tr.textContent || '').replace(/\s+/g, ' ');
+      const nums = rowText.match(/\b(\d{1,3}(?:[.,]\d+)?)\b/g) || [];
+      let credits = NaN;
+      let score = NaN;
+
+      tr.querySelectorAll('td').forEach((td) => {
+        const txt = td.textContent.trim();
+        if (/^\d+([.,]\d+)?$/.test(txt)) {
+          const val = parseFloat(txt.replace(',', '.'));
+          if (val >= 0.5 && val <= 30 && !Number.isFinite(credits)) credits = val;
+          else if (val >= 0 && val <= 100) score = val;
+        }
+        if (/не\s+складено|незарах/i.test(txt)) td.classList.add('du-grade-muted');
+      });
+
+      const isFail = tr.classList.contains('inp-row--fail') || (Number.isFinite(score) && score > 0 && score < 60);
+      const isExam = /екзамен|іспит/i.test(rowText);
+      const isCredit = /залік/i.test(rowText);
+      const isPassed = Number.isFinite(score) && score >= 60;
+
+      if (isFail) {
+        tr.setAttribute('data-du-row-status', 'fail');
+        failedCount += 1;
+      } else if (isPassed) {
+        tr.setAttribute('data-du-row-status', 'pass');
+        passedCount += 1;
+      } else {
+        tr.setAttribute('data-du-row-status', 'ungraded');
+      }
+
+      tr.dataset.duCtrl = isExam ? 'exam' : (isCredit ? 'credit' : 'other');
+
+      const cr = Number.isFinite(credits) ? credits : 3;
+      if (Number.isFinite(credits)) totalCredits += cr;
+      if (Number.isFinite(score) && score > 0) {
+        weightedSum += score * cr;
+        gradedCredits += cr;
+        if (score >= 90) ects.A += 1;
+        else if (score >= 82) ects.B += 1;
+        else if (score >= 74) ects.C += 1;
+        else if (score >= 64) ects.D += 1;
+        else if (score >= 60) ects.E += 1;
+        else ects.F += 1;
+      }
+      if (!nums.length) tr.classList.add('du-grade-muted');
+    });
+
+    const gpa100 = gradedCredits ? (weightedSum / gradedCredits) : 0;
+    const gpa5 = gpa100 >= 90 ? 5.0 : (gpa100 >= 74 ? 4.0 + (gpa100 - 74) / 16 : (gpa100 >= 60 ? 3.0 + (gpa100 - 60) / 14 : 0));
+
+    const gpaBar = document.createElement('div');
+    gpaBar.className = 'du-gpa-bar';
+    const statCards = [
+      { label: 'Зважений середній бал', value: gradedCredits ? gpa100.toFixed(1) : '-', meta: `Еквівалент 5-б: ${gradedCredits ? gpa5.toFixed(2) : '-'}` },
+      { label: 'Оцінені кредити ECTS', value: gradedCredits.toFixed(1), meta: `Усього в плані: ${totalCredits.toFixed(1)}` },
+      { label: 'Складено / Борги', value: `${passedCount} / ${failedCount}`, meta: `A:${ects.A} B:${ects.B} C:${ects.C} D:${ects.D} E:${ects.E}` }
+    ];
+    statCards.forEach((c) => {
+      const card = document.createElement('div');
+      card.className = 'du-gpa-card';
+      card.innerHTML = `<span class="du-gpa-card__label"></span><strong class="du-gpa-card__value"></strong><span class="du-gpa-card__meta"></span>`;
+      card.children[0].textContent = c.label;
+      card.children[1].textContent = c.value;
+      card.children[2].textContent = c.meta;
+      gpaBar.appendChild(card);
+    });
+
+    // 6 filter pills + live search
+    const tools = document.createElement('div');
+    tools.className = 'du-plan-tools';
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'du-filter-pills';
+
+    const FILTERS = [
+      { id: 'all', label: 'Усі' },
+      { id: 'pass', label: 'Складені' },
+      { id: 'fail', label: 'Не складені' },
+      { id: 'ungraded', label: 'Без оцінки' },
+      { id: 'exam', label: 'Екзамени' },
+      { id: 'credit', label: 'Заліки' }
+    ];
+
+    let activeFilter = 'all';
+    let searchTerm = '';
+
+    const searchInp = document.createElement('input');
+    searchInp.type = 'search';
+    searchInp.className = 'du-plan-search';
+    searchInp.placeholder = 'Фільтр за назвою дисципліни...';
+
+    const applyFilters = () => {
+      rows.forEach((tr) => {
+        const status = tr.getAttribute('data-du-row-status') || 'ungraded';
+        const ctrl = tr.dataset.duCtrl || 'other';
+        const text = (tr.textContent || '').toLowerCase();
+
+        const matchesPill =
+          activeFilter === 'all' ||
+          activeFilter === status ||
+          activeFilter === ctrl;
+        const matchesSearch = !searchTerm || text.includes(searchTerm);
+        tr.style.display = matchesPill && matchesSearch ? '' : 'none';
+      });
+    };
+
+    FILTERS.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'du-filter-pill';
+      btn.textContent = f.label;
+      btn.setAttribute('aria-pressed', String(f.id === 'all'));
+      btn.addEventListener('click', () => {
+        activeFilter = f.id;
+        pillsWrap.querySelectorAll('.du-filter-pill').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        applyFilters();
+      });
+      pillsWrap.appendChild(btn);
+    });
+
+    searchInp.addEventListener('input', () => {
+      searchTerm = searchInp.value.trim().toLowerCase();
+      applyFilters();
+    });
+
+    tools.append(pillsWrap, searchInp);
+
+    const anchor = wrap.querySelector('.inp-view__header') || wrap.firstElementChild;
+    if (anchor) {
+      anchor.insertAdjacentElement('afterend', tools);
+      anchor.insertAdjacentElement('afterend', gpaBar);
+    } else {
+      wrap.prepend(gpaBar, tools);
+    }
+  };
+
+  // =========================================================================
+  // 8. Fee (/student/fee) & Electives (/student/elective-choice)
+  // =========================================================================
+
+  let feeObserver = null;
+  const enhanceFeePage = () => {
+    const page = document.querySelector('.sfee-page');
+    if (!page) return;
+
+    const markFeeNodes = () => {
+      page.querySelectorAll('.sfee-summary').forEach((sum) => {
+        const isDebt = sum.classList.contains('sfee-summary--debt') || /заборгованіст|борг/i.test(sum.textContent || '') && !/немає/i.test(sum.textContent || '');
+        sum.setAttribute('data-du-fee-state', isDebt ? 'debt' : 'clear');
+      });
+
+      page.querySelectorAll('.sfee-history__item').forEach((item) => {
+        const amt = item.querySelector('.sfee-history__amount');
+        const txt = amt?.textContent || item.textContent || '';
+        const plus = item.classList.contains('sfee-history__item--pay') || item.classList.contains('sfee-history__item--payment') || /\+/.test(txt);
+        item.setAttribute('data-du-history-kind', plus ? 'plus' : 'minus');
+      });
+    };
+
+    markFeeNodes();
+    if (!feeObserver) {
+      feeObserver = new MutationObserver(markFeeNodes);
+      feeObserver.observe(page, { childList: true, subtree: true });
+    }
+  };
+
+  const enhanceElectivePage = () => {
     if (!/elective/i.test(window.location.pathname)) return;
-    document.querySelectorAll('.site-content .alert-info, .site-content .er-algo, .site-content .elective-info').forEach((box) => {
-      if (box.closest('.du-collapsible-note') || (box.textContent || '').trim().length < 220) return;
+    document.querySelectorAll('.er-explanation, .site-content .alert-info').forEach((box) => {
+      if (box.closest('.du-er-accordion') || (box.textContent || '').trim().length < 200) return;
       const details = document.createElement('details');
-      details.className = 'du-collapsible-note';
+      details.className = 'du-er-accordion';
       const sum = document.createElement('summary');
-      sum.textContent = 'Інструкція та алгоритм вибору (розгорнути)';
+      sum.textContent = 'Як працює алгоритм розподілу (натисніть, щоб розгорнути)';
       const body = document.createElement('div');
-      body.className = 'du-collapsible-note__body';
+      body.className = 'du-er-accordion__body';
       box.parentNode.insertBefore(details, box);
       body.appendChild(box);
       details.append(sum, body);
     });
   };
 
-  let loaderTamed = false;
-  const tameLoader = () => {
-    if (loaderTamed) return;
-    loaderTamed = true;
-    const allow = () => {
-      const el = document.getElementById('loading-indicator');
-      if (el) el.setAttribute('data-du-allow', 'true');
-    };
-    document.addEventListener('submit', allow, true);
-    document.addEventListener('click', (e) => {
-      if (e.target?.closest?.('button, .semester-button, [data-pjax]')) allow();
-    }, true);
-  };
+  // =========================================================================
+  // 9. Login & Standalone Password Screen Enhancers
+  // =========================================================================
 
-  const deduplicateHeading = () => {
-    const topTitle = document.getElementById('du-topbar-title')?.textContent?.trim().toLowerCase();
-    if (!topTitle) return;
-    const content = document.querySelector('.site-index .site-content');
-    if (!content) return;
-    content.querySelectorAll('h1, h2').forEach((h) => {
-      if (h.id === 'du-topbar-title') return;
-      if (h.textContent.trim().toLowerCase() === topTitle) {
-        h.style.display = 'none';
+  const enhanceLoginPage = () => {
+    const login = document.querySelector('.site-login');
+    if (!login || login.dataset.duEnhanced === 'true') return;
+    login.dataset.duEnhanced = 'true';
+
+    const brand = U?.current || { name: 'Житомирська політехніка', subtitle: 'Вхід до кабінету', monogram: '' };
+    const head = document.createElement('div');
+    head.className = 'du-login-head';
+
+    const brandEl = document.createElement('div');
+    brandEl.className = 'du-login-brand';
+    const logo = document.createElement('span');
+    logo.innerHTML = brand.monogram || '';
+    const txt = document.createElement('div');
+    txt.className = 'du-login-brand__text';
+    txt.innerHTML = `<span class="du-login-brand__name"></span><span class="du-login-brand__sub">Кабінет здобувача</span>`;
+    txt.firstChild.textContent = brand.name;
+    brandEl.append(logo, txt);
+
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'du-top-btn';
+    const syncLoginThemeBtn = () => {
+      const dark = document.documentElement.getAttribute('data-du-theme') === 'dark';
+      themeBtn.innerHTML = `<span class="du-top-btn__icon">${dark ? uiIcon('sun') : uiIcon('moon')}</span>`;
+      themeBtn.setAttribute('aria-label', dark ? 'Світла тема' : 'Темна тема');
+    };
+    syncLoginThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      if (P && T?.computeTogglePatch) {
+        P.save(T.computeTogglePatch(P.read()));
+        syncLoginThemeBtn();
       }
     });
+
+    head.append(brandEl, themeBtn);
+    login.prepend(head);
+
+    // Upgrade password input with visibility toggle
+    login.querySelectorAll('input[type="password"]').forEach((inp) => {
+      if (inp.closest('.du-pass-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'du-pass-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+
+      const eyeBtn = document.createElement('button');
+      eyeBtn.type = 'button';
+      eyeBtn.className = 'password-toggle';
+      eyeBtn.setAttribute('aria-label', 'Показати або приховати пароль');
+      eyeBtn.innerHTML = uiIcon('eye');
+      eyeBtn.addEventListener('click', () => {
+        const visible = inp.type === 'text';
+        inp.type = visible ? 'password' : 'text';
+        eyeBtn.innerHTML = visible ? uiIcon('eye') : uiIcon('eyeOff');
+      });
+      wrap.appendChild(eyeBtn);
+    });
+  };
+
+  const enhanceChangePasswordPage = () => {
+    if (!/change-password/i.test(window.location.pathname) || document.querySelector('aside.menu-aside')) return;
+    if (document.querySelector('.du-standalone-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'du-standalone-bar';
+
+    const back = document.createElement('a');
+    back.className = 'du-standalone-bar__back';
+    back.href = '/student/session';
+    back.innerHTML = `${uiIcon('arrowLeft')}<span>Повернутися до кабінету</span>`;
+
+    bar.appendChild(back);
+    (document.querySelector('.site-content, main, body') || document.body)?.prepend(bar);
+  };
+
+  // =========================================================================
+  // 10. Global Spinner Taming, Early Shell Mount & Soft-Navigation Lifecycle
+  // =========================================================================
+
+  let spinnerTamed = false;
+  const tameLoadingOverlay = () => {
+    const overlay = document.getElementById('loading-indicator');
+    if (!overlay || overlay.dataset.duTamed === 'true') return;
+    overlay.dataset.duTamed = 'true';
+
+    let initialDone = false;
+    const sync = () => {
+      const shown = overlay.style.display === 'flex';
+      if (!shown) initialDone = true;
+      overlay.toggleAttribute('data-du-allow', shown && initialDone);
+    };
+    sync();
+    new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['style'] });
+
+    if (!spinnerTamed) {
+      spinnerTamed = true;
+      const allowNow = () => {
+        const el = document.getElementById('loading-indicator');
+        if (el) el.setAttribute('data-du-allow', '');
+      };
+      document.addEventListener('submit', allowNow, true);
+    }
   };
 
   const enhancePages = () => {
     if (!isEnabled()) return;
-    tameLoader();
-    buildShell();
-    deduplicateHeading();
-    enhanceSchedule();
-    enhanceIndividualPlan();
+    syncActiveSidebarLink();
+    syncTopbar();
+    applyEducationGuard();
+    markProfilePhotoLoading();
+    enhanceSchedulePage();
     enhanceSessionPage();
-    enhanceElectives();
+    enhanceIndividualPlanPage();
+    enhanceFeePage();
+    enhanceElectivePage();
+    enhanceLoginPage();
+    enhanceChangePasswordPage();
+  };
 
-    // Auto-switch schedule to List view on narrow mobile screens
-    if (window.innerWidth < 820) {
-      const listBtn = document.querySelector('#schedule .table-list-btn:not(.active):last-of-type');
-      if (listBtn && /список/i.test(listBtn.textContent || '')) listBtn.click();
+  let shellBuilt = false;
+  const buildShell = () => {
+    if (shellBuilt || !isEnabled()) return;
+    try {
+      enhanceSidebar();
+      mountTopbar();
+      ensurePageHeader();
+      shellBuilt = true;
+      document.documentElement.setAttribute('data-du-shell-ready', '1');
+    } catch (err) {
+      console.error('[DU Studio] Early shell build failed', err);
+      const aside = document.querySelector('aside.menu-aside');
+      if (aside) delete aside.dataset.duEnhanced;
     }
   };
 
-  window.__DU_APP__ = {
-    refresh() {
-      syncTopbar();
-      enhancePages();
-    },
-    openSearch: openCommandPalette
+  const shellReadyInDom = () => Boolean(document.querySelector('aside.menu-aside') && document.querySelector('.site-index .site-content'));
+
+  const refreshAfterSoftNavigation = () => {
+    if (!isEnabled()) return;
+    scheduleObserver = null;
+    sessionObserver = null;
+    feeObserver = null;
+    mountTopbar();
+    ensurePageHeader();
+    dropRedundantInjectedHeader();
+    enhancePages();
   };
 
-  document.addEventListener('du:prefs-changed', () => syncTopbar());
-  document.addEventListener('du:soft-navigated', () => window.__DU_APP__.refresh());
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enhancePages, { once: true });
-  } else {
+  const init = () => {
+    if (!isEnabled()) return;
+    buildShell();
+    dropRedundantInjectedHeader();
+    tameLoadingOverlay();
     enhancePages();
+    checkUpdateNotice();
+
+    window.__DU_APP__ = {
+      refresh: refreshAfterSoftNavigation,
+      openSearch: openCommandPalette
+    };
+  };
+
+  document.addEventListener('du:prefs-changed', () => {
+    if (!isEnabled()) return;
+    syncTopbar();
+  });
+
+  document.addEventListener('du:soft-navigated', () => refreshAfterSoftNavigation());
+
+  // Mount shell as soon as sidebar + content exist at document_start to prevent FOUC
+  if (document.readyState === 'loading') {
+    if (shellReadyInDom()) {
+      buildShell();
+    } else {
+      const earlyWatcher = new MutationObserver(() => {
+        if (!shellReadyInDom()) return;
+        earlyWatcher.disconnect();
+        buildShell();
+      });
+      earlyWatcher.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', () => earlyWatcher.disconnect(), { once: true });
+    }
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
   }
 })();

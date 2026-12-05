@@ -1,4 +1,6 @@
-/* Digital University Studio: Design Tokens, Background Layers, Glass & Neon FX */
+/* ==========================================================================
+   Digital University Studio: Design Tokens, Typography & Background Engine
+   ========================================================================== */
 
 @font-face {
   font-family: "Montserrat Fallback";
@@ -13,6 +15,26 @@
 @font-face {
   font-family: "Montserrat Fallback";
   font-style: normal;
+  font-weight: 500;
+  src: local("Arial"), local("Liberation Sans"), local("Segoe UI");
+  size-adjust: 112.1%;
+  ascent-override: 86%;
+  descent-override: 22.3%;
+}
+
+@font-face {
+  font-family: "Montserrat Fallback";
+  font-style: normal;
+  font-weight: 600;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Segoe UI Semibold");
+  size-adjust: 110.8%;
+  ascent-override: 87%;
+  descent-override: 22.6%;
+}
+
+@font-face {
+  font-family: "Montserrat Fallback";
+  font-style: normal;
   font-weight: 700;
   src: local("Arial Bold"), local("Liberation Sans Bold"), local("Segoe UI Bold");
   size-adjust: 109.9%;
@@ -22,6 +44,8 @@
 
 html[data-du-enabled="true"] {
   color-scheme: light;
+
+  /* Brand & semantic light defaults (overridden cleanly by theme-boot inline vars) */
   --du-blue: #224A98;
   --du-blue-deep: #173A80;
   --du-blue-hover: #122E68;
@@ -42,12 +66,37 @@ html[data-du-enabled="true"] {
   --du-red-ink: #B3240E;
   --du-red-soft: #FEF0EE;
 
+  /* Badge defaults */
+  --du-badge-selective: #DC2626;
+  --du-badge-selective-ink: #FFFFFF;
+  --du-badge-flow: #0D9488;
+  --du-badge-flow-ink: #FFFFFF;
+  --du-badge-lecture: #2563EB;
+  --du-badge-lecture-soft: #EFF6FF;
+  --du-badge-lecture-ink: #1E40AF;
+  --du-badge-lab: #D97706;
+  --du-badge-lab-soft: #FFFBEB;
+  --du-badge-lab-ink: #92400E;
+  --du-badge-practice: #0D9488;
+  --du-badge-practice-soft: #F0FDFA;
+  --du-badge-practice-ink: #115E59;
+
+  /* Surfaces */
   --du-canvas: #F4F6FA;
   --du-surface: #FFFFFF;
   --du-surface-solid: #FFFFFF;
   --du-surface-subtle: #EDF1F7;
   --du-surface-hover: #E6ECF5;
 
+  /* Studio panel fallback surfaces */
+  --du-studio-bg: rgba(255, 255, 255, 0.88);
+  --du-studio-card-bg: rgba(237, 241, 247, 0.72);
+  --du-studio-head: #162E63;
+  --du-studio-blur: 10px;
+  --du-studio-width: 410px;
+  --du-studio-backdrop: rgba(8, 12, 22, 0.24);
+
+  /* Sidebar surfaces */
   --du-sidebar-bg: #162E63;
   --du-sidebar-bg-solid: #162E63;
   --du-sidebar-surface: rgba(255, 255, 255, 0.08);
@@ -57,24 +106,65 @@ html[data-du-enabled="true"] {
   --du-sidebar-muted: #B8CBEB;
   --du-sidebar-divider: rgba(255, 255, 255, 0.14);
 
+  /* Ink & borders */
   --du-ink: #141D2E;
   --du-ink-secondary: #4B5870;
   --du-border: #D8E0EC;
   --du-border-control: #78849B;
   --du-border-w: 1px;
 
+  /* Legacy host variables */
+  --strong-blue: var(--du-blue);
+  --dark-blue: var(--du-blue);
+  --primary: var(--du-blue-deep);
+  --mandarine: var(--du-orange);
+  --magnolia: var(--du-surface-subtle);
+  --dark-white: var(--du-canvas);
+  --lighter-gray: var(--du-surface-subtle);
+  --success: var(--du-green);
+  --danger-cabinet: var(--du-red);
+
+  /* Spacing & typography scale */
+  --du-space-1: 4px;
+  --du-space-2: 8px;
+  --du-space-3: 12px;
+  --du-space-4: 16px;
+  --du-space-5: 20px;
+  --du-space-6: 24px;
+  --du-space-8: 32px;
+  --du-space-10: 40px;
+
+  --du-text-2xs: 0.6875rem;
+  --du-text-xs: 0.75rem;
+  --du-text-sm: 0.8125rem;
+  --du-text-base: 0.9375rem;
+  --du-text-md: 1rem;
+  --du-text-lg: 1.125rem;
+  --du-text-xl: 1.375rem;
+  --du-text-2xl: 1.75rem;
+
+  /* Shell geometry & radii */
   --du-font: "Montserrat", "Montserrat Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --du-sidebar-width: 256px;
+  --du-sidebar-width: 264px;
   --du-sidebar-rail: 72px;
-  --du-topbar-height: 58px;
-  --du-content-pad: 26px;
+  --du-topbar-height: 56px;
+  --du-content-max-width: 1360px;
+  --du-content-pad: 24px;
   --du-radius-panel: 12px;
   --du-radius-control: 8px;
   --du-radius-tag: 6px;
+
+  /* Depth & motion */
   --du-glass-blur: 0px;
   --du-card-glow: none;
-  --du-shadow-float: 0 18px 42px -12px rgba(15, 23, 42, 0.24);
+  --du-neon-active-glow: none;
+  --du-neon-text-glow: none;
+  --du-shadow-float: 0 16px 40px -12px rgba(20, 29, 46, 0.22), 0 4px 12px -4px rgba(20, 29, 46, 0.1);
+  --du-shadow-popover: 0 8px 24px -6px rgba(20, 29, 46, 0.16);
   --du-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --du-dur-fast: 120ms;
+  --du-dur-mid: 220ms;
+  --du-dur-slow: 320ms;
 
   accent-color: var(--du-blue-deep);
   caret-color: var(--du-blue);
@@ -90,29 +180,43 @@ html[data-du-enabled="true"][data-du-theme="dark"] {
   --du-blue-hover: #2E5BB3;
   --du-blue-soft: rgba(127, 167, 255, 0.14);
   --du-blue-ring: rgba(127, 167, 255, 0.32);
+
   --du-orange: #F59445;
   --du-orange-border: #F59445;
   --du-orange-ink: #F59445;
   --du-orange-soft: rgba(245, 148, 69, 0.16);
+
   --du-green: #6FD060;
   --du-green-ink: #6FD060;
   --du-green-soft: rgba(111, 208, 96, 0.14);
+
   --du-red: #FF7966;
   --du-red-ink: #FF7966;
   --du-red-soft: rgba(255, 121, 102, 0.15);
+
   --du-canvas: #0E1420;
   --du-surface: #151E30;
   --du-surface-solid: #151E30;
   --du-surface-subtle: #1C2740;
   --du-surface-hover: #22304E;
+
+  --du-studio-bg: rgba(21, 30, 48, 0.88);
+  --du-studio-card-bg: rgba(28, 39, 64, 0.72);
+  --du-studio-head: #0B1220;
+  --du-studio-backdrop: rgba(4, 7, 14, 0.45);
+
   --du-sidebar-bg: #0B1220;
   --du-sidebar-bg-solid: #0B1220;
   --du-sidebar-ink: #EEF2F9;
   --du-sidebar-muted: #9EB1CE;
+
   --du-ink: #EEF2F9;
   --du-ink-secondary: #BAC6DA;
   --du-border: #25334F;
   --du-border-control: #5F7496;
+
+  --du-shadow-float: 0 20px 48px -12px rgba(0, 0, 0, 0.68);
+  --du-shadow-popover: 0 10px 28px -6px rgba(0, 0, 0, 0.54);
 }
 
 html[data-du-enabled="true"][data-du-density="compact"] {
@@ -129,9 +233,10 @@ html[data-du-enabled="true"] body {
   isolation: isolate;
   height: auto !important;
   min-height: 100dvh;
+  margin: 0 !important;
   overflow-x: clip;
   font-family: var(--du-font) !important;
-  font-size: 0.9375rem;
+  font-size: var(--du-text-base);
   line-height: 1.55;
   color: var(--du-ink) !important;
   background-color: var(--du-canvas) !important;
@@ -140,7 +245,14 @@ html[data-du-enabled="true"] body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fixed wallpaper & procedural background layer */
+html[data-du-enabled="true"] :is(.site-index, .site-content, .du-topbar, #schedule, #schedule *) {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Fixed Wallpaper & Procedural Pattern Layers
+   ========================================================================== */
+
 html[data-du-enabled="true"][data-du-has-bg="true"] body::before,
 html[data-du-enabled="true"]:not([data-du-bg-pattern="none"]) body::before {
   content: "";
@@ -161,7 +273,12 @@ html[data-du-enabled="true"][data-du-has-bg="true"] body::before {
 }
 
 html[data-du-enabled="true"][data-du-has-bg="false"][data-du-bg-pattern="gradient"] body::before {
-  background-image: linear-gradient(var(--du-bg-angle, 145deg), var(--du-bg-c1-soft) 0%, var(--du-canvas) 52%, var(--du-bg-c2-soft) 100%);
+  background-image: linear-gradient(
+    var(--du-bg-angle, 145deg),
+    var(--du-bg-c1-soft) 0%,
+    var(--du-canvas) 52%,
+    var(--du-bg-c2-soft) 100%
+  );
   opacity: var(--du-bg-pattern-opacity, 0.85);
 }
 
@@ -215,24 +332,84 @@ html[data-du-enabled="true"][data-du-has-bg="true"] body::after {
     linear-gradient(var(--du-bg-dim-color, rgba(14, 20, 32, 0.65)), var(--du-bg-dim-color, rgba(14, 20, 32, 0.65)));
 }
 
+/* Keep outer page wrappers transparent so background FX & wallpapers breathe cleanly */
 html[data-du-enabled="true"] :is(main.flex-shrink-0, .site-index, .site-index .site-content) {
   background-color: transparent !important;
 }
 
-/* Glassmorphism & Neon Glow */
-html[data-du-enabled="true"][data-du-glass="true"] :is(.du-topbar, .du-gpa-bar, .du-plan-tools, .point-item, .inp-student .inp-table-wrap, .sfee-summary) {
+/* ==========================================================================
+   Glassmorphism & Neon Glow Cards
+   ========================================================================== */
+
+html[data-du-enabled="true"][data-du-glass="true"] :is(
+  .du-topbar,
+  .du-gpa-bar,
+  .du-plan-tools,
+  .point-item,
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  #schedule .pair-card,
+  .inp-student .inp-table-wrap,
+  .sfee-summary,
+  .sfee-tabs,
+  .sfee-tile,
+  .sfee-history__item,
+  .er-card,
+  .er-need-section,
+  .du-er-accordion,
+  .ack-stats,
+  .ntr-page,
+  .personal-info,
+  .settings-photo,
+  .site-login,
+  .centered-message
+) {
   backdrop-filter: blur(var(--du-glass-blur)) saturate(1.15);
   -webkit-backdrop-filter: blur(var(--du-glass-blur)) saturate(1.15);
 }
 
-html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"]) :is(#schedule .nav-container, #schedule .schedule-wrapper, .du-gpa-bar, .du-plan-tools, .point-item, .inp-student .inp-table-wrap) {
+html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"]) :is(
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  #schedule .pair-card,
+  .du-gpa-bar,
+  .du-plan-tools,
+  .point-item,
+  .inp-student .inp-table-wrap,
+  .sfee-summary,
+  .sfee-tile,
+  .sfee-requisites,
+  .er-card,
+  .er-need-section,
+  .du-er-accordion,
+  .ack-stats,
+  .ntr-page,
+  .personal-info,
+  .settings-photo,
+  .site-login,
+  .centered-message
+) {
   box-shadow: var(--du-card-glow) !important;
 }
 
-html[data-du-enabled="true"][data-du-motion="fast"] * { transition-duration: 75ms !important; }
-html[data-du-enabled="true"][data-du-motion="off"] * { transition-duration: 0.01ms !important; }
+html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"]) .menu-aside .menu-link.active {
+  box-shadow: var(--du-neon-active-glow) !important;
+}
 
-/* Cyberpunk 2077 signature accent styling (no clip-path so focus rings stay intact) */
+html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"]) .du-page-title {
+  text-shadow: var(--du-neon-text-glow) !important;
+}
+
+/* Motion preferences */
+html[data-du-enabled="true"][data-du-motion="fast"] * {
+  transition-duration: 75ms !important;
+}
+
+html[data-du-enabled="true"][data-du-motion="off"] * {
+  transition-duration: 0.01ms !important;
+}
+
+/* Cyberpunk 2077 signature accent styling (no clip-path so focus rings stay crisp) */
 html[data-du-enabled="true"][data-du-preset="cyberpunk-2077"] .du-topbar {
   border-bottom: 2px solid #FCEE0A !important;
   box-shadow: 0 2px 18px -6px rgba(252, 238, 10, 0.45) !important;
@@ -248,8 +425,8 @@ html[data-du-enabled="true"][data-du-preset="cyberpunk-2077"] .du-page-title {
   text-shadow: -1.5px 0 rgba(0, 240, 255, 0.72), 1.5px 0 rgba(255, 42, 85, 0.72);
 }
 
-/* Accessible focus outlines */
-html[data-du-enabled="true"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+/* Keyboard accessibility focus outline */
+html[data-du-enabled="true"] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--du-blue) !important;
   outline-offset: 2px !important;
 }
