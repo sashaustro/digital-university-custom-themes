@@ -4,6 +4,7 @@
 (() => {
   'use strict';
 
+  const W = window.__DU_WEBEXT__;
   const U = window.__DU_UNIVERSITIES__;
   const T = window.__DU_THEMES__;
   const P = window.__DU_PREFS__;
@@ -143,17 +144,24 @@
     });
   };
 
+  const eduState = { singleOnly: false };
+
   const applyEducationGuard = () => {
     const btn = document.getElementById('educationSelectButton');
     if (!btn) return;
 
-    const rawText = (btn.dataset.duGroupText || btn.textContent || '').replace(/\s+/g, ' ').trim();
+    const nativeLabel = btn.querySelector('.group-name, .du-edu-label');
+    const rawText = (btn.dataset.duGroupText || nativeLabel?.textContent || btn.textContent || '').replace(/\s+/g, ' ').trim();
     if (rawText && !btn.dataset.duGroupText) {
       btn.dataset.duGroupText = rawText;
     }
     const groupText = btn.dataset.duGroupText || rawText || 'Група';
 
-    if (!btn.querySelector('.du-edu-label')) {
+    const nativeIcon = btn.querySelector('[data-icon="group"]');
+    if (nativeIcon) {
+      nativeIcon.classList.add('du-edu-icon');
+      nativeIcon.innerHTML = uiIcon('group');
+    } else if (!btn.querySelector('.du-edu-label')) {
       btn.textContent = '';
       const iconWrap = document.createElement('span');
       iconWrap.className = 'du-edu-icon';
@@ -168,13 +176,22 @@
 
     const modal = document.getElementById('modalEducationList');
     if (modal) {
-      const items = modal.querySelectorAll('.education-item, .list-group-item, a, button');
-      if (items.length <= 1) {
+      const items = modal.querySelectorAll('.modal-education, .education-item, .list-group-item, a, button');
+      eduState.singleOnly = items.length <= 1;
+      if (eduState.singleOnly) {
         btn.setAttribute('data-du-single', 'true');
-        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        if (btn.dataset.duSingleBound !== 'true') {
+          btn.dataset.duSingleBound = 'true';
+          btn.addEventListener('click', (e) => {
+            if (!eduState.singleOnly) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }, true);
+        }
       } else {
         btn.removeAttribute('data-du-single');
-        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
       }
     }
 
@@ -197,17 +214,35 @@
   const enhanceSidebar = () => {
     const aside = document.querySelector('aside.menu-aside');
     if (!aside || aside.dataset.duEnhanced === 'true') return;
-    aside.dataset.duEnhanced = 'true';
 
     const menuEl = aside.querySelector('.menu');
+    const linksInDom = menuEl ? [...menuEl.querySelectorAll('.menu-block__item, .menu-item')] : [];
+    const fallbackLinks = !linksInDom.length && menuEl ? [...menuEl.querySelectorAll('a.menu-link, button.menu-link')] : [];
+    if (!linksInDom.length && !fallbackLinks.length) return;
+
+    aside.dataset.duEnhanced = 'true';
+
+    // Reuse native .menu-aside__inner on cabinet.ztu.edu.ua so we never leave an orphan flex container
+    let inner = aside.querySelector(':scope > .menu-aside__inner');
+    if (!inner) {
+      inner = document.createElement('div');
+      inner.className = 'menu-aside__inner';
+      aside.prepend(inner);
+    }
+
     const eduBtn = aside.querySelector('#educationSelectButton');
     const userCard = aside.querySelector('.user-card');
-    const logoutEl = aside.querySelector('.logout-container.desktop') || aside.querySelector('.logout-container');
+    const logoutEl =
+      userCard?.querySelector('.logout-container.desktop') ||
+      aside.querySelector('.logout-container.desktop') ||
+      aside.querySelector('.logout-container:not(.mobile)');
 
-    const inner = document.createElement('div');
-    inner.className = 'menu-aside__inner';
+    // Ensure main menu lives inside inner
+    if (menuEl && menuEl.parentElement !== inner) {
+      inner.appendChild(menuEl);
+    }
 
-    // Brand header bar
+    // 1. Brand header bar
     const head = document.createElement('div');
     head.className = 'du-sidebar-head';
 
@@ -255,7 +290,7 @@
     actions.append(railBtn, closeDrawerBtn);
     head.append(brandLink, actions);
 
-    // Mobile drawer search trigger
+    // 2. Mobile drawer search trigger
     const mobSearch = document.createElement('button');
     mobSearch.type = 'button';
     mobSearch.className = 'du-mobile-search';
@@ -265,38 +300,41 @@
       openCommandPalette();
     });
 
-    inner.append(head, mobSearch);
-
-    // Grouped navigation builder
+    // 3. Reorganize .menu items (.menu-block__item OR .menu-item) safely without wiping host nodes
     if (menuEl) {
-      const rawItems = [...menuEl.querySelectorAll('.menu-item')];
+      const legacyHeadings = [...menuEl.querySelectorAll(':scope > h2')];
+      const legacyBlocks = [...menuEl.querySelectorAll(':scope > .menu-block')];
+      legacyHeadings.forEach((h) => h.classList.add('du-legacy-hidden'));
+
+      const entries = (linksInDom.length ? linksInDom : fallbackLinks);
       const byPath = new Map();
       const extra = [];
 
-      rawItems.forEach((item) => {
-        const link = item.querySelector('.menu-link[href]');
+      entries.forEach((entry) => {
+        const link = entry.matches('.menu-link') ? entry : entry.querySelector('a.menu-link, button.menu-link');
         if (!link) return;
 
-        const labelText = (link.querySelector('.menu-text')?.textContent || link.textContent || '').replace(/\s+/g, ' ').trim();
+        const labelText = (link.querySelector('.menu-label, .menu-text')?.textContent || link.textContent || '').replace(/\s+/g, ' ').trim();
         link.title = labelText;
 
         const iconSlot = link.querySelector('.menu-icon') || document.createElement('span');
         iconSlot.className = 'menu-icon';
-        iconSlot.innerHTML = routeIcon(link.href);
+        iconSlot.innerHTML = routeIcon(link.getAttribute('href') || link.href);
         if (!iconSlot.parentElement) link.prepend(iconSlot);
 
         link.addEventListener('click', () => setDrawerOpen(false));
 
-        const path = cleanPath(link.href);
+        const path = cleanPath(link.getAttribute('href') || link.href);
         if (!byPath.has(path)) {
-          byPath.set(path, { item, path });
+          byPath.set(path, { item: entry, path });
         } else {
-          extra.push(item);
+          extra.push(entry);
         }
       });
 
-      const groupsContainer = document.createElement('div');
+      const groupsContainer = document.createElement('nav');
       groupsContainer.className = 'du-nav-groups';
+      groupsContainer.setAttribute('aria-label', 'Навігація кабінету');
       const usedPaths = new Set();
 
       NAV_GROUPS.forEach((g) => {
@@ -335,12 +373,11 @@
         groupsContainer.appendChild(sec);
       }
 
-      menuEl.textContent = '';
-      menuEl.appendChild(groupsContainer);
-      inner.appendChild(menuEl);
+      legacyBlocks.forEach((b) => b.classList.add('du-legacy-hidden'));
+      menuEl.prepend(groupsContainer);
     }
 
-    // Footer (Group switcher + User card + Logout)
+    // 4. Footer (Group switcher + Compact User card + Logout)
     const footer = document.createElement('div');
     footer.className = 'du-sidebar-footer';
 
@@ -366,9 +403,10 @@
       footer.appendChild(userRow);
     }
 
+    inner.prepend(mobSearch);
+    inner.prepend(head);
     if (footer.childElementCount) inner.appendChild(footer);
 
-    aside.appendChild(inner);
     syncActiveSidebarLink();
     markProfilePhotoLoading();
     applyEducationGuard();
@@ -382,7 +420,7 @@
     const path = cleanPath(window.location.href);
     if (ROUTE_META[path]) return ROUTE_META[path];
     const active = document.querySelector('.menu-aside .menu-link.active');
-    const title = (active?.textContent || document.title || U?.current?.name || 'Кабінет').replace(/\s+/g, ' ').trim();
+    const title = (active?.querySelector('.menu-label, .menu-text')?.textContent || active?.textContent || document.title || U?.current?.name || 'Кабінет').replace(/\s+/g, ' ').trim();
     return { title, group: 'Кабінет', sub: '' };
   };
 
@@ -550,18 +588,18 @@
     const hasNativeHeading = [...content.children].some((el) => {
       if (el === injected || el.classList.contains('du-topbar')) return false;
       if (el.matches('h1, h2, .sfee-head, .inp-view__header, .schedule-header, .er-header, .ntr-page')) return true;
-      return Boolean(el.querySelector('h1, .sfee-head__title, .inp-view__title, .schedule-header, .er-header, .ntr-page__title'));
+      return Boolean(el.querySelector('h1, h2, .sfee-head__title, .inp-view__title, .schedule-header, .er-header, .ntr-page__title'));
     });
 
     if (hasNativeHeading) injected.remove();
   };
 
   // =========================================================================
-  // 3. Release Update Checker (Extension & Userscript Parity)
+  // 3. Release Update Checker via Standard WebExtensions Messaging
   // =========================================================================
 
   let updateChecked = false;
-  const checkUpdateNotice = () => {
+  const checkUpdateNotice = async () => {
     if (updateChecked) return;
     updateChecked = true;
 
@@ -598,16 +636,12 @@
       barRight.prepend(pill);
     };
 
-    const api = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
-    if (api?.runtime?.sendMessage) {
-      try {
-        const res = api.runtime.sendMessage({ type: 'du:check-update', force: false }, renderPill);
-        if (res && typeof res.then === 'function') res.then(renderPill).catch(() => {});
-      } catch {}
+    if (W?.isExtension()) {
+      const info = await W.runtime.sendMessage({ type: 'du:check-update', force: false });
+      renderPill(info);
       return;
     }
 
-    // Userscript fallback: check GitHub releases once every 6h
     const currentVer = window.__DU_VERSION__;
     if (!currentVer) return;
     const isNewer = (a, b) => {
@@ -658,13 +692,13 @@
   const getCommandItems = () => {
     const items = [];
     document.querySelectorAll('.menu-aside .menu-link[href]').forEach((a) => {
-      const label = a.textContent.replace(/\s+/g, ' ').trim();
+      const label = (a.querySelector('.menu-label, .menu-text')?.textContent || a.textContent).replace(/\s+/g, ' ').trim();
       const group = a.closest('.du-nav-group')?.querySelector('.du-nav-group__label')?.textContent || 'Кабінет';
       if (label) {
         items.push({
           label,
           group,
-          icon: routeIcon(a.href),
+          icon: routeIcon(a.getAttribute('href') || a.href),
           action: () => { a.click(); }
         });
       }
@@ -844,7 +878,7 @@
     'вівторок': 'Вт',
     'середа': 'Ср',
     'четвер': 'Чт',
-    'пʼятниця': 'Пт',
+    'п’ятниця': 'Пт',
     'п\'ятниця': 'Пт',
     'субота': 'Сб',
     'неділя': 'Нд',
@@ -855,13 +889,14 @@
   const enhanceScheduleNotes = (rootEl) => {
     rootEl.querySelectorAll('.pair-description-note').forEach((note) => {
       if (note.dataset.duNoteEnhanced === 'true') return;
-      note.dataset.duNoteEnhanced = 'true';
-
-      const rawHtml = note.innerHTML;
       const rawText = (note.innerText || note.textContent || '').trim();
       if (!rawText) return;
 
       const urls = [...new Set((rawText.match(/https?:\/\/[^\s<>"')]+/gi) || []).map((u) => u.replace(/[.,;]+$/, '')))];
+      if (!urls.length) return;
+
+      note.dataset.duNoteEnhanced = 'true';
+      const rawHtml = note.innerHTML;
       let cleaned = rawText;
       urls.forEach((u) => { cleaned = cleaned.split(u).join(' '); });
       cleaned = cleaned.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
@@ -874,26 +909,24 @@
         viewClean.appendChild(textNode);
       }
 
-      if (urls.length) {
-        const chips = document.createElement('div');
-        chips.className = 'du-note-chips';
-        urls.forEach((url) => {
-          const a = document.createElement('a');
-          a.className = 'du-note-chip';
-          a.href = url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          let label = 'Посилання';
-          if (/zoom\.us/i.test(url)) label = 'Zoom';
-          else if (/meet\.google/i.test(url)) label = 'Google Meet';
-          else if (/classroom\.google/i.test(url)) label = 'Classroom';
-          else if (/t\.me|telegram/i.test(url)) label = 'Telegram';
-          else if (/youtube\.com|youtu\.be/i.test(url)) label = 'YouTube';
-          a.textContent = label;
-          chips.appendChild(a);
-        });
-        viewClean.appendChild(chips);
-      }
+      const chips = document.createElement('div');
+      chips.className = 'du-note-chips';
+      urls.forEach((url) => {
+        const a = document.createElement('a');
+        a.className = 'du-note-chip';
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        let label = 'Посилання';
+        if (/zoom\.us/i.test(url)) label = 'Zoom';
+        else if (/meet\.google/i.test(url)) label = 'Google Meet';
+        else if (/classroom\.google/i.test(url)) label = 'Classroom';
+        else if (/t\.me|telegram/i.test(url)) label = 'Telegram';
+        else if (/youtube\.com|youtu\.be/i.test(url)) label = 'YouTube';
+        a.textContent = label;
+        chips.appendChild(a);
+      });
+      viewClean.appendChild(chips);
 
       const rawWrap = document.createElement('div');
       rawWrap.innerHTML = rawHtml;
@@ -921,7 +954,7 @@
     if (!root) return;
 
     // Fix host apostrophe artifact in weekday titles without flattening child <small> elements
-    root.querySelectorAll('.day-filter-btn, .grid-header-row > *, .day-section h3, .day-section h4').forEach((el) => {
+    root.querySelectorAll('.day-filter-btn, .schedule-list-week-days button, .grid-header-row > *, .day-section h3, .day-section h4, .schedule-day-content h3, .schedule-day-content h4').forEach((el) => {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
@@ -931,10 +964,10 @@
       }
     });
 
-    // Respect user table/list view choice on mobile screens
-    const viewButtons = [...root.querySelectorAll('.view-switcher button, .table-list-btn')];
-    const tableBtn = viewButtons.find((b) => /таблиц/i.test(b.textContent || ''));
-    const listBtn = viewButtons.find((b) => /список/i.test(b.textContent || ''));
+    // Respect user table/list view choice on mobile screens (supports both <a> and <button> switchers)
+    const viewButtons = [...root.querySelectorAll('.table-list-btn, .view-switcher button')];
+    const tableBtn = viewButtons.find((b) => /type=table/i.test(b.getAttribute('href') || '') || /таблиц/i.test(b.textContent || ''));
+    const listBtn = viewButtons.find((b) => /type=list/i.test(b.getAttribute('href') || '') || /список/i.test(b.textContent || ''));
     if (tableBtn && listBtn && !root.dataset.duViewBound) {
       root.dataset.duViewBound = 'true';
       tableBtn.addEventListener('click', () => {
@@ -945,15 +978,15 @@
       });
       let savedView = '';
       try { savedView = sessionStorage.getItem('du_sched_view') || ''; } catch {}
-      if (!savedView && window.innerWidth < 820 && !listBtn.classList.contains('active')) {
+      if (!savedView && window.innerWidth <= 768 && !listBtn.classList.contains('active')) {
         listBtn.click();
       } else if (savedView === 'table' && !tableBtn.classList.contains('active')) {
         tableBtn.click();
       }
     }
 
-    // Add 08:30 inline toggle in view switcher
-    const switcher = root.querySelector('.view-switcher');
+    // Add 08:30 inline toggle next to Таблиця / Список
+    const switcher = root.querySelector('.view-switcher') || tableBtn?.parentElement;
     if (switcher && !switcher.querySelector('.du-time-mode-btn')) {
       const timeBtn = document.createElement('button');
       timeBtn.type = 'button';
@@ -1014,7 +1047,7 @@
     });
 
     // Responsive short day labels + active day section class sync
-    root.querySelectorAll('.day-filter-btn').forEach((btn) => {
+    root.querySelectorAll('.day-filter-btn, .schedule-list-week-days button').forEach((btn) => {
       if (!btn.querySelector('.du-day-full')) {
         const fullText = btn.textContent.replace(/\s+/g, ' ').trim();
         const shortText = DAY_SHORT_MAP[fullText.toLowerCase()] || fullText.slice(0, 2);
@@ -1043,10 +1076,17 @@
   };
 
   function syncActiveDaySection(root) {
-    const activeBtn = root.querySelector('.day-filter-btn.active[data-day]');
+    const activeBtn = root.querySelector('.day-filter-btn.active, .schedule-list-week-days button.active');
     const activeDay = activeBtn?.getAttribute('data-day');
+    const activeDayName = activeBtn?.getAttribute('data-day-name');
+
     root.querySelectorAll('.day-section').forEach((sec) => {
       const match = !activeDay || activeDay === 'all' || sec.getAttribute('data-day') === activeDay;
+      sec.classList.toggle('du-day-active', match);
+    });
+
+    root.querySelectorAll('.schedule-day-content').forEach((sec) => {
+      const match = !activeDayName || activeDayName === 'all' || sec.getAttribute('data-day-name') === activeDayName;
       sec.classList.toggle('du-day-active', match);
     });
   }
@@ -1060,7 +1100,6 @@
     const container = document.getElementById('pointsContainer');
     if (!container) return;
 
-    // Move semester selector button into page header slot
     const semBtn = document.querySelector('.semester-button');
     const head = document.querySelector('.du-page-head[data-du-injected="true"]');
     if (semBtn && head && !head.contains(semBtn)) {
@@ -1087,7 +1126,6 @@
       let countC = 0;
 
       cards.forEach((card) => {
-        // Expand terse control type badge via data-tooltip
         card.querySelectorAll('.edu-component[data-tooltip]').forEach((badge) => {
           const tip = (badge.getAttribute('data-tooltip') || '').trim();
           const cur = (badge.textContent || '').trim();
@@ -1170,7 +1208,6 @@
     if (!wrap || wrap.dataset.duEnhanced === 'true') return;
     wrap.dataset.duEnhanced = 'true';
 
-    // Clean empty schedule strings
     wrap.querySelectorAll('.inp-schedule__empty').forEach((el) => {
       if (!el.textContent.trim()) el.textContent = 'Не заплановано';
     });
@@ -1246,14 +1283,13 @@
     statCards.forEach((c) => {
       const card = document.createElement('div');
       card.className = 'du-gpa-card';
-      card.innerHTML = `<span class="du-gpa-card__label"></span><strong class="du-gpa-card__value"></strong><span class="du-gpa-card__meta"></span>`;
+      card.innerHTML = '<span class="du-gpa-card__label"></span><strong class="du-gpa-card__value"></strong><span class="du-gpa-card__meta"></span>';
       card.children[0].textContent = c.label;
       card.children[1].textContent = c.value;
       card.children[2].textContent = c.meta;
       gpaBar.appendChild(card);
     });
 
-    // 6 filter pills + live search
     const tools = document.createElement('div');
     tools.className = 'du-plan-tools';
     const pillsWrap = document.createElement('div');
@@ -1282,10 +1318,7 @@
         const ctrl = tr.dataset.duCtrl || 'other';
         const text = (tr.textContent || '').toLowerCase();
 
-        const matchesPill =
-          activeFilter === 'all' ||
-          activeFilter === status ||
-          activeFilter === ctrl;
+        const matchesPill = activeFilter === 'all' || activeFilter === status || activeFilter === ctrl;
         const matchesSearch = !searchTerm || text.includes(searchTerm);
         tr.style.display = matchesPill && matchesSearch ? '' : 'none';
       });
@@ -1332,7 +1365,7 @@
 
     const markFeeNodes = () => {
       page.querySelectorAll('.sfee-summary').forEach((sum) => {
-        const isDebt = sum.classList.contains('sfee-summary--debt') || /заборгованіст|борг/i.test(sum.textContent || '') && !/немає/i.test(sum.textContent || '');
+        const isDebt = sum.classList.contains('sfee-summary--debt') || (/заборгованіст|борг/i.test(sum.textContent || '') && !/немає/i.test(sum.textContent || ''));
         sum.setAttribute('data-du-fee-state', isDebt ? 'debt' : 'clear');
       });
 
@@ -1386,7 +1419,7 @@
     logo.innerHTML = brand.monogram || '';
     const txt = document.createElement('div');
     txt.className = 'du-login-brand__text';
-    txt.innerHTML = `<span class="du-login-brand__name"></span><span class="du-login-brand__sub">Кабінет здобувача</span>`;
+    txt.innerHTML = '<span class="du-login-brand__name"></span><span class="du-login-brand__sub">Кабінет здобувача</span>';
     txt.firstChild.textContent = brand.name;
     brandEl.append(logo, txt);
 
@@ -1409,7 +1442,6 @@
     head.append(brandEl, themeBtn);
     login.prepend(head);
 
-    // Upgrade password input with visibility toggle
     login.querySelectorAll('input[type="password"]').forEach((inp) => {
       if (inp.closest('.du-pass-wrap')) return;
       const wrap = document.createElement('div');
@@ -1496,6 +1528,8 @@
     if (shellBuilt || !isEnabled()) return;
     try {
       enhanceSidebar();
+      const aside = document.querySelector('aside.menu-aside');
+      if (!aside || aside.dataset.duEnhanced !== 'true') return;
       mountTopbar();
       ensurePageHeader();
       shellBuilt = true;
@@ -1507,7 +1541,12 @@
     }
   };
 
-  const shellReadyInDom = () => Boolean(document.querySelector('aside.menu-aside') && document.querySelector('.site-index .site-content'));
+  // Wait until sidebar links and user card exist before mounting early shell
+  const shellReadyInDom = () => Boolean(
+    document.querySelector('aside.menu-aside .menu-link') &&
+    document.querySelector('aside.menu-aside .user-card') &&
+    document.querySelector('.site-index .site-content')
+  );
 
   const refreshAfterSoftNavigation = () => {
     if (!isEnabled()) return;
@@ -1523,6 +1562,10 @@
   const init = () => {
     if (!isEnabled()) return;
     buildShell();
+    // Failsafe if page is login / standalone screen with no sidebar
+    if (!document.querySelector('aside.menu-aside') && !document.documentElement.hasAttribute('data-du-shell-ready')) {
+      document.documentElement.setAttribute('data-du-shell-ready', '1');
+    }
     dropRedundantInjectedHeader();
     tameLoadingOverlay();
     enhancePages();
@@ -1541,7 +1584,6 @@
 
   document.addEventListener('du:soft-navigated', () => refreshAfterSoftNavigation());
 
-  // Mount shell as soon as sidebar + content exist at document_start to prevent FOUC
   if (document.readyState === 'loading') {
     if (shellReadyInDom()) {
       buildShell();

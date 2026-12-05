@@ -124,7 +124,7 @@ writeZip(chromiumDir, chromiumZip);
 const firefoxDir = path.join(DIST, 'firefox');
 stageTree(firefoxDir, (m) => {
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
-    m.background = { scripts: ['scripts/background.js'] };
+    m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'] };
   }
   m.browser_specific_settings = {
     gecko: {
@@ -158,7 +158,7 @@ const safariDir = path.join(DIST, 'safari');
 stageTree(safariDir, (m) => {
   delete m.browser_specific_settings;
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
-    m.background = { scripts: ['scripts/background.js'], persistent: false };
+    m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'], persistent: false };
   }
 });
 const safariZip = path.join(DIST, `du-studio-safari-v${VERSION}.zip`);
@@ -175,7 +175,7 @@ const cssBundle = ['styles/tokens.css', 'styles/layout.css', 'styles/pages.css',
   .filter(Boolean)
   .join('\n\n');
 
-const startScripts = ['scripts/fonts.js', 'scripts/universities.js', 'scripts/themes.js', 'scripts/theme-boot.js', 'scripts/app.js']
+const startScripts = ['scripts/webext.js', 'scripts/fonts.js', 'scripts/universities.js', 'scripts/themes.js', 'scripts/theme-boot.js', 'scripts/app.js']
   .map(readIf)
   .filter(Boolean)
   .join('\n\n');

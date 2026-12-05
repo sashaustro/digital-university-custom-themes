@@ -1,5 +1,7 @@
 (() => {
-  const api = typeof browser !== 'undefined' && browser.storage ? browser : (typeof chrome !== 'undefined' && chrome.storage ? chrome : null);
+  'use strict';
+
+  const W = window.__DU_WEBEXT__;
   const T = window.__DU_THEMES__;
   const U = window.__DU_UNIVERSITIES__;
 
@@ -15,30 +17,6 @@
   const defaults = { enabled: true, theme: 'light', density: 'comfortable', customTheme: null };
   let state = { ...defaults };
   let writeChain = Promise.resolve();
-
-  const storageGet = (keys) => new Promise((resolve) => {
-    if (!api?.storage?.local) return resolve({});
-    let done = false;
-    const finish = (res) => { if (!done) { done = true; resolve(res || {}); } };
-    try {
-      const p = api.storage.local.get(keys, finish);
-      if (p && typeof p.then === 'function') p.then(finish).catch(() => finish({}));
-    } catch {
-      finish({});
-    }
-  });
-
-  const storageSet = (obj) => new Promise((resolve) => {
-    if (!api?.storage?.local) return resolve();
-    let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
-    try {
-      const p = api.storage.local.set(obj, finish);
-      if (p && typeof p.then === 'function') p.then(finish).catch(finish);
-    } catch {
-      finish();
-    }
-  });
 
   const applyOrigin = (origin) => {
     if (!origin || !U) return;
@@ -128,8 +106,9 @@
     state = { ...state, ...patch };
     syncUI(state);
     writeChain = writeChain.then(async () => {
-      const stored = await storageGet(['enabled', 'theme', 'density', 'customTheme']);
-      await storageSet({ ...defaults, ...stored, ...patch });
+      if (!W?.storage) return;
+      const stored = await W.storage.get(['enabled', 'theme', 'density', 'customTheme']);
+      await W.storage.set({ ...defaults, ...stored, ...patch }).catch(() => {});
     });
   };
 
@@ -138,40 +117,22 @@
   catTabs.forEach((t) => t.addEventListener('click', () => { activeCat = t.dataset.cat; syncUI(state); }));
   searchInp?.addEventListener('input', renderPresets);
 
-  openStudioBtn?.addEventListener('click', () => {
-    if (!api?.tabs?.query) return;
-    let handled = false;
-    const onTabs = (tabs) => {
-      if (handled) return;
-      handled = true;
-      const tab = tabs?.[0];
-      const isSupported = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua)\//i.test(tab.url);
-      if (isSupported && api.tabs.sendMessage) {
-        let done = false;
-        const finish = (err) => {
-          if (done) return;
-          done = true;
-          if (err || api.runtime?.lastError) {
-            openStudioBtn.textContent = 'Оновіть вкладку кабінету (F5) і спробуйте ще раз';
-            return;
-          }
-          window.close();
-        };
-        try {
-          const p = api.tabs.sendMessage(tab.id, { type: 'du:open-studio' }, () => finish(null));
-          if (p && typeof p.then === 'function') p.then(() => finish(null)).catch(finish);
-        } catch (err) {
-          finish(err);
-        }
-      } else if (api.tabs.create) {
-        api.tabs.create({ url: `${activeOrigin}/student/schedule` });
+  openStudioBtn?.addEventListener('click', async () => {
+    if (!W?.tabs) return;
+    const tabs = await W.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+    const isSupported = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua)\//i.test(tab.url);
+    if (isSupported && tab?.id !== undefined) {
+      try {
+        await W.tabs.sendMessage(tab.id, { type: 'du:open-studio' });
         window.close();
+      } catch {
+        openStudioBtn.textContent = 'Оновіть вкладку кабінету (F5) і спробуйте ще раз';
       }
-    };
-    try {
-      const p = api.tabs.query({ active: true, currentWindow: true }, onTabs);
-      if (p && typeof p.then === 'function') p.then(onTabs).catch(() => {});
-    } catch {}
+      return;
+    }
+    await W.tabs.create({ url: `${activeOrigin}/student/schedule` });
+    window.close();
   });
 
   // Update check
@@ -180,7 +141,7 @@
   const updVer = document.getElementById('du-pop-update-ver');
   const updLink = document.getElementById('du-pop-update-link');
   const checkBtn = document.getElementById('du-check-update');
-  const curVer = api?.runtime?.getManifest?.()?.version || '1.0.0';
+  const curVer = W?.getManifestVersion('1.0.0') || '1.0.0';
   if (verEl) verEl.textContent = `Версія v${curVer}`;
 
   const renderUpdate = (info, manual) => {
@@ -195,47 +156,36 @@
     }
   };
 
-  const requestUpdate = (force) => {
-    if (!api?.runtime?.sendMessage) return;
+  const requestUpdate = async (force) => {
+    if (!W?.runtime) return;
     if (force && checkBtn) checkBtn.disabled = true;
-    let done = false;
-    const finish = (info) => {
-      if (done) return;
-      done = true;
-      if (checkBtn) checkBtn.disabled = false;
-      renderUpdate(info, force);
-    };
-    try {
-      const p = api.runtime.sendMessage({ type: 'du:check-update', force }, finish);
-      if (p && typeof p.then === 'function') p.then(finish).catch(() => finish({ error: true }));
-    } catch {
-      finish({ error: true });
-    }
+    const info = await W.runtime.sendMessage({ type: 'du:check-update', force });
+    if (checkBtn) checkBtn.disabled = false;
+    renderUpdate(info || (force ? { error: true } : null), force);
   };
 
   checkBtn?.addEventListener('click', () => requestUpdate(true));
 
-  // Initial load + active tab detection
-  storageGet(['enabled', 'theme', 'density', 'customTheme', 'lastCabinetOrigin']).then((res) => {
-    if (res.lastCabinetOrigin) applyOrigin(res.lastCabinetOrigin);
-    const merged = { ...defaults, ...res };
-    if (T?.PRESET_MAP?.[merged.theme]?.category) activeCat = T.PRESET_MAP[merged.theme].category;
-    syncUI(merged);
-  });
+  // Initial load + active tab detection via standard WebExtensions Promises
+  (async () => {
+    if (W?.storage) {
+      const res = await W.storage.get(['enabled', 'theme', 'density', 'customTheme', 'lastCabinetOrigin']);
+      if (res.lastCabinetOrigin) applyOrigin(res.lastCabinetOrigin);
+      const merged = { ...defaults, ...res };
+      if (T?.PRESET_MAP?.[merged.theme]?.category) activeCat = T.PRESET_MAP[merged.theme].category;
+      syncUI(merged);
+    }
 
-  if (api?.tabs?.query) {
-    const adapt = (tabs) => {
+    if (W?.tabs) {
+      const tabs = await W.tabs.query({ active: true, currentWindow: true });
       const m = (tabs?.[0]?.url || '').match(/^(https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua))\//i);
-      if (!m) return;
-      const origin = m[1].toLowerCase();
-      applyOrigin(origin);
-      storageSet({ lastCabinetOrigin: origin });
-    };
-    try {
-      const p = api.tabs.query({ active: true, currentWindow: true }, adapt);
-      if (p && typeof p.then === 'function') p.then(adapt).catch(() => {});
-    } catch {}
-  }
+      if (m) {
+        const origin = m[1].toLowerCase();
+        applyOrigin(origin);
+        W.storage.set({ lastCabinetOrigin: origin }).catch(() => {});
+      }
+    }
 
-  requestUpdate(false);
+    requestUpdate(false);
+  })();
 })();

@@ -1517,9 +1517,9 @@
         ? '0 10px 28px -6px rgba(0, 0, 0, 0.54)'
         : '0 8px 24px -6px rgba(20, 29, 46, 0.16)',
 
-      // Legacy host variable remapping
-      '--strong-blue': accent,
-      '--dark-blue': accent,
+      // Legacy host variable remapping (use deep accent on strong/dark-blue buttons so white button text stays high-contrast)
+      '--strong-blue': accentDeep,
+      '--dark-blue': accentDeep,
       '--primary': accentDeep,
       '--mandarine': secondary,
       '--magnolia': surfaceSubtle,

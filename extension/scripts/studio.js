@@ -1701,18 +1701,13 @@
     else fxEngine.sync();
   });
 
-  // Allow popup to open the live Studio directly on the active cabinet tab
-  const api = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
-  if (api?.runtime?.onMessage) {
-    api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.type === 'du:open-studio') {
-        if (isExtensionEnabled()) window.__DU_STUDIO__.open();
-        try { sendResponse({ ok: isExtensionEnabled() }); } catch {}
-        return true;
-      }
-      return undefined;
-    });
-  }
+  // Allow popup to open the live Studio directly on the active cabinet tab via standard WebExtensions messaging
+  window.__DU_WEBEXT__?.runtime?.onMessage?.((msg) => {
+    if (msg?.type !== 'du:open-studio') return undefined;
+    const enabled = isExtensionEnabled();
+    if (enabled) window.__DU_STUDIO__.open();
+    return { ok: enabled };
+  });
 
   const initFx = () => {
     if (isExtensionEnabled()) fxEngine.sync();

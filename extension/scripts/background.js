@@ -1,27 +1,18 @@
 (() => {
-  const api = typeof browser !== 'undefined' ? browser : chrome;
-  if (!api?.runtime) return;
+  'use strict';
+
+  const g = typeof globalThis !== 'undefined' ? globalThis : window;
+  if (!g.__DU_WEBEXT__ && typeof importScripts === 'function') {
+    try { importScripts('webext.js'); } catch {}
+  }
+
+  const W = g.__DU_WEBEXT__;
+  if (!W?.isExtension()) return;
 
   const REPO = 'sashaustro/digital-university-custom-themes';
   const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
   const FALLBACK_URL = `https://github.com/${REPO}/releases/latest`;
   const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
-
-  const storageGet = (keys) => new Promise((resolve) => {
-    if (!api.storage?.local) return resolve({});
-    let done = false;
-    const finish = (res) => { if (!done) { done = true; resolve(res || {}); } };
-    try {
-      const p = api.storage.local.get(keys, finish);
-      if (p && typeof p.then === 'function') p.then(finish).catch(() => finish({}));
-    } catch {
-      finish({});
-    }
-  });
-
-  const storageSet = (obj) => {
-    try { if (api.storage?.local) api.storage.local.set(obj); } catch {}
-  };
 
   const toParts = (v) => String(v || '').trim().replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
   const isNewer = (latest, current) => {
@@ -35,19 +26,12 @@
   };
 
   const setBadge = (available) => {
-    const action = api.action || api.browserAction;
-    if (!action?.setBadgeText) return;
-    try {
-      action.setBadgeText({ text: available ? '!' : '' });
-      if (available && action.setBadgeBackgroundColor) {
-        action.setBadgeBackgroundColor({ color: '#22D3EE' });
-      }
-    } catch {}
+    W.action.setBadge(available ? '!' : '', '#22D3EE');
   };
 
   const checkUpdates = async (force = false) => {
-    const currentVersion = api.runtime.getManifest?.()?.version || '1.0.0';
-    const stored = await storageGet(['du_update_info']);
+    const currentVersion = W.getManifestVersion('1.0.0');
+    const stored = await W.storage.get(['du_update_info']);
     const cached = stored.du_update_info;
     if (!force && cached && cached.currentVersion === currentVersion && (Date.now() - (cached.checkedAt || 0)) < CHECK_INTERVAL) {
       setBadge(Boolean(cached.available));
@@ -61,7 +45,7 @@
       const latestVersion = String(data.tag_name || '').replace(/^v/i, '').trim() || currentVersion;
       const available = isNewer(latestVersion, currentVersion);
       const info = { available, currentVersion, latestVersion, url: data.html_url || FALLBACK_URL, checkedAt: Date.now() };
-      storageSet({ du_update_info: info });
+      W.storage.set({ du_update_info: info }).catch(() => {});
       setBadge(available);
       return info;
     } catch {
@@ -71,26 +55,18 @@
     }
   };
 
-  if (api.runtime.onInstalled) {
-    api.runtime.onInstalled.addListener((details) => {
-      if (details?.reason === 'install' && api.tabs?.create) {
-        api.tabs.create({ url: api.runtime.getURL('welcome/welcome.html') });
-      }
-      checkUpdates(true);
-    });
-  }
+  W.runtime.onInstalled((details) => {
+    if (details?.reason === 'install') {
+      const welcomeUrl = W.getURL('welcome/welcome.html');
+      if (welcomeUrl) W.tabs.create({ url: welcomeUrl });
+    }
+    checkUpdates(true);
+  });
 
-  if (api.runtime.onStartup) {
-    api.runtime.onStartup.addListener(() => checkUpdates(false));
-  }
+  W.runtime.onStartup(() => checkUpdates(false));
 
-  if (api.runtime.onMessage) {
-    api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.type !== 'du:check-update') return undefined;
-      checkUpdates(Boolean(msg.force)).then((info) => {
-        try { sendResponse(info); } catch {}
-      });
-      return true;
-    });
-  }
+  W.runtime.onMessage((msg) => {
+    if (msg?.type !== 'du:check-update') return undefined;
+    return checkUpdates(Boolean(msg.force));
+  });
 })();

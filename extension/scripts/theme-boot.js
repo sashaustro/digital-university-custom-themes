@@ -308,10 +308,10 @@
     }
   });
 
-  const api = typeof browser !== 'undefined' && browser.storage ? browser : (typeof chrome !== 'undefined' && chrome.storage ? chrome : null);
+  const W = window.__DU_WEBEXT__;
   const SYNC_KEYS = ['enabled', 'theme', 'density', 'collapsed', 'customTheme', 'savedThemes', 'uiPrefs', 'lastDarkState', 'lastLightState'];
 
-  if (api?.storage?.local) {
+  if (W?.storage?.isAvailable()) {
     const syncFromExtension = (stored) => {
       if (!stored) return;
       const local = readLocal();
@@ -336,36 +336,29 @@
       document.dispatchEvent(new CustomEvent('du:prefs-changed', { detail: merged }));
     };
 
-    try {
-      const maybePromise = api.storage.local.get(SYNC_KEYS, (res) => syncFromExtension(res));
-      if (maybePromise && typeof maybePromise.then === 'function') {
-        maybePromise.then(syncFromExtension).catch(() => {});
-      }
-    } catch {}
+    W.storage.get(SYNC_KEYS).then(syncFromExtension).catch(() => {});
 
-    if (api.storage.onChanged) {
-      api.storage.onChanged.addListener((changes, area) => {
-        if (area !== 'local') return;
-        const next = { ...current };
-        let touched = false;
-        SYNC_KEYS.forEach((k) => {
-          if (changes[k]) {
-            next[k] = changes[k].newValue;
-            touched = true;
-          }
-        });
-        if (touched) {
-          if (next.customTheme?.bgImage?.startsWith('data:')) {
-            cachedWallpaper = next.customTheme.bgImage;
-            wallpaperDb.set(cachedWallpaper);
-          }
-          current = next;
-          writeLocal(next);
-          applyImmediate(next);
-          document.dispatchEvent(new CustomEvent('du:prefs-changed', { detail: next }));
+    W.storage.onChanged((changes, area) => {
+      if (area !== 'local') return;
+      const next = { ...current };
+      let touched = false;
+      SYNC_KEYS.forEach((k) => {
+        if (changes[k]) {
+          next[k] = changes[k].newValue;
+          touched = true;
         }
       });
-    }
+      if (touched) {
+        if (next.customTheme?.bgImage?.startsWith('data:')) {
+          cachedWallpaper = next.customTheme.bgImage;
+          wallpaperDb.set(cachedWallpaper);
+        }
+        current = next;
+        writeLocal(next);
+        applyImmediate(next);
+        document.dispatchEvent(new CustomEvent('du:prefs-changed', { detail: next }));
+      }
+    });
   }
 
   const mql = window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -404,22 +397,11 @@
       applyImmediate(next);
 
       let hasExtStorage = false;
-      if (api?.storage?.local && api?.runtime?.id) {
+      if (W?.storage?.isAvailable()) {
         hasExtStorage = true;
-        try {
-          const p = api.storage.local.set(next, () => {
-            if (api.runtime?.lastError && /quota/i.test(api.runtime.lastError.message || '')) {
-              notifyQuotaError();
-            }
-          });
-          if (p && typeof p.then === 'function') {
-            p.catch((err) => {
-              if (err && /quota/i.test(String(err.message || err))) notifyQuotaError();
-            });
-          }
-        } catch (err) {
+        W.storage.set(next).catch((err) => {
           if (err && /quota/i.test(String(err.message || err))) notifyQuotaError();
-        }
+        });
       }
       if (localQuotaHit && !hasExtStorage) {
         notifyQuotaError();

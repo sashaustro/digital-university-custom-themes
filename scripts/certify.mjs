@@ -81,8 +81,29 @@ const walk = (dir, exts, out = []) => {
         }
       }
 
+      const firstCsJs = m.content_scripts?.[0]?.js || [];
+      if (firstCsJs[0] !== 'scripts/webext.js') {
+        issues.push('content_scripts[0].js must load scripts/webext.js first');
+      }
+
+      const popupHtmlPath = path.join(EXT, 'popup', 'popup.html');
+      if (fs.existsSync(popupHtmlPath) && !fs.readFileSync(popupHtmlPath, 'utf8').includes('scripts/webext.js')) {
+        issues.push('popup/popup.html must load scripts/webext.js');
+      }
+
+      const deprecatedHits = [];
+      for (const jsFile of walk(EXT, /\.js$/i)) {
+        const src = fs.readFileSync(jsFile, 'utf8');
+        if (/\bchrome\.(extension|browserAction)\.|tabs\.executeScript\b/.test(src)) {
+          deprecatedHits.push(path.relative(ROOT, jsFile));
+        }
+      }
+      if (deprecatedHits.length) {
+        issues.push(`deprecated MV2 WebExtension APIs in: ${deprecatedHits.join(', ')}`);
+      }
+
       if (issues.length) fail('CERT-02', issues.join('; '));
-      else pass('CERT-02', `Manifest V3 valid (v${m.version}, ${hosts.size} host origins)`);
+      else pass('CERT-02', `Manifest V3 & WebExtensions API valid (v${m.version}, ${hosts.size} host origins)`);
     } catch (err) {
       fail('CERT-02', `Invalid JSON in manifest.json: ${err.message}`);
     }

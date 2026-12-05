@@ -66,7 +66,7 @@ html[data-du-enabled="true"] :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5
   color: var(--du-ink);
 }
 
-html[data-du-enabled="true"] a {
+:where(html[data-du-enabled="true"]) .site-content a {
   color: var(--du-blue);
 }
 
@@ -116,17 +116,58 @@ html[data-du-enabled="true"] :is(.form-control, textarea.form-control)::placehol
   opacity: 0.72;
 }
 
-html[data-du-enabled="true"] .btn-primary {
+html[data-du-enabled="true"] .site-content :is(
+  .btn-primary,
+  .btn-strong-blue,
+  .btn-mandarine,
+  .bg-strong-blue,
+  a.btn-primary,
+  a.btn-strong-blue,
+  a.btn-mandarine,
+  .schedule-list-content-pair a.btn,
+  .pair-card a.btn,
+  .centered-message .btn-primary
+) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
   background-color: var(--du-blue-deep) !important;
-  border-color: var(--du-blue-deep) !important;
-  color: var(--du-on-accent) !important;
+  border: 1px solid var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  border-radius: var(--du-radius-control) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(
+  .btn-primary,
+  .btn-strong-blue,
+  .btn-mandarine,
+  .bg-strong-blue,
+  a.btn-primary,
+  a.btn-strong-blue,
+  a.btn-mandarine,
+  .schedule-list-content-pair a.btn,
+  .pair-card a.btn,
+  .centered-message .btn-primary
+):hover {
+  background-color: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+html[data-du-enabled="true"] .site-content :is(.btn-outline-strong-blue, .btn-outline-primary) {
+  background-color: transparent !important;
+  border: 1px solid var(--du-blue) !important;
+  color: var(--du-blue) !important;
   border-radius: var(--du-radius-control) !important;
   font-weight: 600 !important;
 }
 
-html[data-du-enabled="true"] .btn-primary:hover {
-  background-color: var(--du-blue-hover) !important;
-  border-color: var(--du-blue-hover) !important;
+html[data-du-enabled="true"] .site-content :is(.btn-outline-strong-blue, .btn-outline-primary):hover {
+  background-color: var(--du-blue-soft) !important;
 }
 
 html[data-du-enabled="true"] :is(.btn-secondary, .btn-light, .btn-default, .btn-outline-secondary) {
@@ -333,7 +374,7 @@ html[data-du-enabled="true"] #schedule :is(.semester-week-btn, .semester-week-cu
   white-space: nowrap !important;
 }
 
-html[data-du-enabled="true"] #schedule .nav-container :is(button, a, .btn, .week-btn, .view-btn, .table-list-btn) {
+html[data-du-enabled="true"] #schedule .nav-container :is(button, a.btn, a.table-list-btn, a.semester-week-btn, .btn, .week-btn, .view-btn, .table-list-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -346,20 +387,27 @@ html[data-du-enabled="true"] #schedule .nav-container :is(button, a, .btn, .week
   color: var(--du-ink) !important;
   font-size: var(--du-text-xs) !important;
   font-weight: 600 !important;
+  text-decoration: none !important;
   cursor: pointer;
   transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease;
 }
 
-html[data-du-enabled="true"] #schedule .nav-container :is(button, .btn, .week-btn, .view-btn, .table-list-btn):hover {
+html[data-du-enabled="true"] #schedule .nav-container :is(button, a.table-list-btn, .btn, .week-btn, .view-btn, .table-list-btn):hover {
   border-color: var(--du-blue) !important;
   background: var(--du-blue-soft) !important;
   color: var(--du-blue) !important;
 }
 
-html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .view-btn.active, .active-view, .table-list-btn.active) {
+html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .semester-week-btn, .view-btn.active, .active-view, .table-list-btn.active) {
   background: var(--du-blue-deep) !important;
   border-color: var(--du-blue-deep) !important;
-  color: var(--du-on-accent) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .semester-week-btn, .view-btn.active, .active-view, .table-list-btn.active):hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
 }
 
 html[data-du-enabled="true"] #schedule .view-switcher {
@@ -599,14 +647,30 @@ html[data-du-enabled="true"] #schedule :is(.pair-meta, .teacher-name, .auditory-
   font-size: 0.72rem !important;
 }
 
-/* Badge semantics */
+/* Badge semantics (supports host .badge-blue/.badge-green/.badge-purple/.card-top-badge & semantic names) */
+html[data-du-enabled="true"] #schedule .card-top-badge {
+  position: static !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
 html[data-du-enabled="true"] #schedule :is(
+  .card-top-badge > *,
   .badge-selective,
+  .selective-badge,
   .badge-flow,
+  .badge-blue,
   .badge-lecture,
   .type-lecture,
+  .badge-purple,
   .badge-lab,
   .type-lab,
+  .badge-green,
   .badge-practice,
   .type-practice
 ) {
@@ -620,32 +684,58 @@ html[data-du-enabled="true"] #schedule :is(
   line-height: 1.3 !important;
 }
 
-html[data-du-enabled="true"] #schedule .badge-selective {
+html[data-du-enabled="true"] #schedule :is(.badge-selective, .selective-badge, .card-top-badge > :is(.bg-danger, .text-bg-danger, .badge-danger, :first-child)) {
   background: var(--du-badge-selective) !important;
+  border-color: var(--du-badge-selective) !important;
   color: var(--du-badge-selective-ink) !important;
 }
 
-html[data-du-enabled="true"] #schedule .badge-flow {
+html[data-du-enabled="true"] #schedule :is(.badge-flow, .card-top-badge > :is(.bg-primary, .bg-info, .text-bg-primary, .text-bg-info, .badge-primary, .badge-info, :nth-child(2))) {
   background: var(--du-badge-flow) !important;
+  border-color: var(--du-badge-flow) !important;
   color: var(--du-badge-flow-ink) !important;
 }
 
-html[data-du-enabled="true"] #schedule :is(.badge-lecture, .type-lecture) {
+html[data-du-enabled="true"] #schedule :is(.badge-blue, .badge-lecture, .type-lecture) {
   background: var(--du-badge-lecture-soft) !important;
   color: var(--du-badge-lecture-ink) !important;
   border: 1px solid var(--du-badge-lecture) !important;
 }
 
-html[data-du-enabled="true"] #schedule :is(.badge-lab, .type-lab) {
+html[data-du-enabled="true"] #schedule :is(.badge-purple, .badge-lab, .type-lab) {
   background: var(--du-badge-lab-soft) !important;
   color: var(--du-badge-lab-ink) !important;
   border: 1px solid var(--du-badge-lab) !important;
 }
 
-html[data-du-enabled="true"] #schedule :is(.badge-practice, .type-practice) {
+html[data-du-enabled="true"] #schedule :is(.badge-green, .badge-practice, .type-practice) {
   background: var(--du-badge-practice-soft) !important;
   color: var(--du-badge-practice-ink) !important;
   border: 1px solid var(--du-badge-practice) !important;
+}
+
+html[data-du-enabled="true"] #schedule :is(.materials-item, .pair-card a, .schedule-list-content-pair a.btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  text-align: center !important;
+  padding: 6px 12px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: var(--du-blue-deep) !important;
+  border: 1px solid var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+html[data-du-enabled="true"] #schedule :is(.materials-item, .pair-card a, .schedule-list-content-pair a.btn):hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
 }
 
 /* Schedule List Day Filter Bar, Pairs & Responsive Short Labels */
@@ -657,9 +747,29 @@ html[data-du-enabled="true"] #schedule :is(.day-filters, .schedule-list-week-day
   margin: 0 0 14px !important;
 }
 
+html[data-du-enabled="true"] #schedule .schedule-list-week-days button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  border-radius: var(--du-radius-control) !important;
+  border: 1px solid var(--du-border) !important;
+  background: var(--du-surface) !important;
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 600 !important;
+}
+
+html[data-du-enabled="true"] #schedule .schedule-list-week-days button:is(.active, .bg-strong-blue, .btn-strong-blue) {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
 html[data-du-enabled="true"] #schedule .schedule-list-content-pair {
   display: grid !important;
-  grid-template-columns: 96px minmax(0, 1fr) !important;
+  grid-template-columns: 112px minmax(0, 1fr) !important;
   border-radius: var(--du-radius-panel) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   background: var(--du-surface) !important;
@@ -681,12 +791,12 @@ html[data-du-enabled="true"] #schedule .schedule-list-content-left {
 }
 
 html[data-du-enabled="true"] #schedule .schedule-list-content-right {
-  padding: 12px 14px !important;
+  padding: 14px 16px !important;
   min-width: 0 !important;
   color: var(--du-ink) !important;
 }
 
-html[data-du-enabled="true"] #schedule .day-filter-btn {
+html[data-du-enabled="true"] #schedule :is(.day-filter-btn, .schedule-list-week-days button) {
   border-radius: var(--du-radius-control) !important;
   border: 1px solid var(--du-border) !important;
   background: var(--du-surface) !important;
@@ -707,8 +817,9 @@ html[data-du-enabled="true"] .du-day-short {
   display: none;
 }
 
-/* Prevent list flicker when a specific day filter is preselected */
-html[data-du-enabled="true"] #schedule:has(.day-filter-btn[data-day]:not([data-day="all"]).active) .day-section:not(.du-day-active) {
+/* Prevent list flicker when a specific day filter is preselected (supports both data-day & host data-day-name) */
+html[data-du-enabled="true"] #schedule:has(.day-filter-btn[data-day]:not([data-day="all"]).active) .day-section:not(.du-day-active),
+html[data-du-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active[data-day-name]:not([data-day-name="all"])) .schedule-week-pane.active .schedule-day-content:not(.du-day-active) {
   display: none;
 }
 
@@ -1470,6 +1581,13 @@ html[data-du-enabled="true"] :is(.no-semesters-message, .unavailable-message) {
     min-height: 40px;
     padding: 6px 4px !important;
     text-align: center !important;
+  }
+
+  html[data-du-enabled="true"] #schedule .pair-card :is(a, button, .materials-item) {
+    padding: 5px 7px !important;
+    font-size: 0.6875rem !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
   }
 
   html[data-du-enabled="true"] #pointsContainer {

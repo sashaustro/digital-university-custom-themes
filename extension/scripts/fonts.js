@@ -1,6 +1,8 @@
 (() => {
+  'use strict';
   if (document.getElementById('du-local-fonts')) return;
-  const api = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
+
+  const W = window.__DU_WEBEXT__;
   const embedded = window.__DU_FONT_URLS__ || null;
 
   const subsets = [
@@ -12,14 +14,7 @@
 
   const getUrl = (id) => {
     if (embedded && embedded[id]) return embedded[id];
-    if (api?.runtime?.getURL) {
-      try {
-        return api.runtime.getURL(`fonts/montserrat-${id}.woff2`);
-      } catch {
-        return '';
-      }
-    }
-    return '';
+    return W?.getURL?.(`fonts/montserrat-${id}.woff2`) || '';
   };
 
   const rules = subsets.map((s) => {
