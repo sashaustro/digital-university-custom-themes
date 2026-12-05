@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Digital University Studio — Zero-dependency Browser Package Builder
- * Outputs Chromium (.zip), Firefox (.xpi), Safari (.zip), Userscript (.user.js),
- * updates.json, and SHA256SUMS.txt into dist/.
+ * Digital University Studio - Multi-Target Extension & Userscript Packager
+ * Supports --unpacked-only to refresh dist/chromium without emitting archives.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -14,115 +13,123 @@ const SRC = path.join(ROOT, 'extension');
 const DIST = path.join(ROOT, 'dist');
 const REPO_SLUG = 'sashaustro/digital-university-custom-themes';
 const FIREFOX_ID = 'du-studio@sashaustro.dev';
+const UNPACKED_ONLY = process.argv.includes('--unpacked-only');
 
 const baseManifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
 const VERSION = baseManifest.version || '1.0.0';
 
-const crcTable = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-const crc32 = (buf) => {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-
-const writeZip = (dirPath, outFile) => {
-  const entries = [];
-  const walk = (cur, rel = '') => {
-    for (const entry of fs.readdirSync(cur, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      const full = path.join(cur, entry.name);
-      const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) walk(full, nextRel);
-      else entries.push({ name: nextRel, data: fs.readFileSync(full) });
+class SimpleZipWriter {
+  constructor() {
+    this.records = [];
+    this.table = new Uint32Array(256);
+    for (let i = 0; i < 256; i += 1) {
+      let val = i;
+      for (let bit = 0; bit < 8; bit += 1) {
+        val = (val & 1) ? (0xedb88320 ^ (val >>> 1)) : (val >>> 1);
+      }
+      this.table[i] = val >>> 0;
     }
-  };
-  walk(dirPath);
-
-  const localParts = [];
-  const centralParts = [];
-  let offset = 0;
-
-  for (const item of entries) {
-    const nameBuf = Buffer.from(item.name, 'utf8');
-    const raw = item.data;
-    const deflated = zlib.deflateRawSync(raw, { level: 9 });
-    const useDeflate = deflated.length < raw.length;
-    const payload = useDeflate ? deflated : raw;
-    const method = useDeflate ? 8 : 0;
-    const crc = crc32(raw);
-
-    const lh = Buffer.alloc(30);
-    lh.writeUInt32LE(0x04034b50, 0);
-    lh.writeUInt16LE(20, 4);
-    lh.writeUInt16LE(0x0800, 6);
-    lh.writeUInt16LE(method, 8);
-    lh.writeUInt16LE(0x5421, 12);
-    lh.writeUInt32LE(crc, 14);
-    lh.writeUInt32LE(payload.length, 18);
-    lh.writeUInt32LE(raw.length, 22);
-    lh.writeUInt16LE(nameBuf.length, 26);
-    localParts.push(lh, nameBuf, payload);
-
-    const ch = Buffer.alloc(46);
-    ch.writeUInt32LE(0x02014b50, 0);
-    ch.writeUInt16LE(20, 4);
-    ch.writeUInt16LE(20, 6);
-    ch.writeUInt16LE(0x0800, 8);
-    ch.writeUInt16LE(method, 10);
-    ch.writeUInt16LE(0x5421, 14);
-    ch.writeUInt32LE(crc, 16);
-    ch.writeUInt32LE(payload.length, 20);
-    ch.writeUInt32LE(raw.length, 24);
-    ch.writeUInt16LE(nameBuf.length, 28);
-    ch.writeUInt32LE(offset, 42);
-    centralParts.push(ch, nameBuf);
-
-    offset += lh.length + nameBuf.length + payload.length;
   }
 
-  const centralDir = Buffer.concat(centralParts);
-  const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
-  eocd.writeUInt16LE(entries.length, 8);
-  eocd.writeUInt16LE(entries.length, 10);
-  eocd.writeUInt32LE(centralDir.length, 12);
-  eocd.writeUInt32LE(offset, 16);
+  checksum(bytes) {
+    let acc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      acc = this.table[(acc ^ bytes[i]) & 0xff] ^ (acc >>> 8);
+    }
+    return (acc ^ 0xffffffff) >>> 0;
+  }
 
-  fs.writeFileSync(outFile, Buffer.concat([...localParts, centralDir, eocd]));
-};
+  addDirectory(rootDir) {
+    const collect = (dir, prefix) => {
+      const items = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+      for (const item of items) {
+        const abs = path.join(dir, item.name);
+        const rel = prefix ? `${prefix}/${item.name}` : item.name;
+        if (item.isDirectory()) collect(abs, rel);
+        else this.records.push({ name: rel, raw: fs.readFileSync(abs) });
+      }
+    };
+    collect(rootDir, '');
+    return this;
+  }
 
-const stageTree = (destDir, mutate) => {
+  save(targetFile) {
+    const chunks = [];
+    const directory = [];
+    let cursor = 0;
+
+    for (const rec of this.records) {
+      const nameBytes = Buffer.from(rec.name, 'utf8');
+      const zipped = zlib.deflateRawSync(rec.raw, { level: 9 });
+      const compressed = zipped.length < rec.raw.length;
+      const body = compressed ? zipped : rec.raw;
+      const algo = compressed ? 8 : 0;
+      const crc = this.checksum(rec.raw);
+
+      const local = Buffer.alloc(30);
+      local.writeUInt32LE(0x04034b50, 0);
+      local.writeUInt16LE(20, 4);
+      local.writeUInt16LE(0x0800, 6);
+      local.writeUInt16LE(algo, 8);
+      local.writeUInt16LE(0x5421, 12);
+      local.writeUInt32LE(crc, 14);
+      local.writeUInt32LE(body.length, 18);
+      local.writeUInt32LE(rec.raw.length, 22);
+      local.writeUInt16LE(nameBytes.length, 26);
+
+      const central = Buffer.alloc(46);
+      central.writeUInt32LE(0x02014b50, 0);
+      central.writeUInt16LE(20, 4);
+      central.writeUInt16LE(20, 6);
+      central.writeUInt16LE(0x0800, 8);
+      central.writeUInt16LE(algo, 10);
+      central.writeUInt16LE(0x5421, 14);
+      central.writeUInt32LE(crc, 16);
+      central.writeUInt32LE(body.length, 20);
+      central.writeUInt32LE(rec.raw.length, 24);
+      central.writeUInt16LE(nameBytes.length, 28);
+      central.writeUInt32LE(cursor, 42);
+
+      chunks.push(local, nameBytes, body);
+      directory.push(central, nameBytes);
+      cursor += local.length + nameBytes.length + body.length;
+    }
+
+    const centralBuf = Buffer.concat(directory);
+    const footer = Buffer.alloc(22);
+    footer.writeUInt32LE(0x06054b50, 0);
+    footer.writeUInt16LE(this.records.length, 8);
+    footer.writeUInt16LE(this.records.length, 10);
+    footer.writeUInt32LE(centralBuf.length, 12);
+    footer.writeUInt32LE(cursor, 16);
+
+    fs.writeFileSync(targetFile, Buffer.concat([...chunks, centralBuf, footer]));
+  }
+}
+
+const copyTarget = (destDir, transformManifest) => {
   fs.rmSync(destDir, { recursive: true, force: true });
   fs.cpSync(SRC, destDir, { recursive: true });
-  const m = structuredClone(baseManifest);
-  mutate(m);
-  fs.writeFileSync(path.join(destDir, 'manifest.json'), JSON.stringify(m, null, 2) + '\n', 'utf8');
+  const next = structuredClone(baseManifest);
+  transformManifest(next);
+  fs.writeFileSync(path.join(destDir, 'manifest.json'), JSON.stringify(next, null, 2) + '\n', 'utf8');
 };
 
+fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
-// 1. Chromium
+// 1. Chromium unpacked
 const chromiumDir = path.join(DIST, 'chromium');
-stageTree(chromiumDir, (m) => {
+copyTarget(chromiumDir, (m) => {
   delete m.browser_specific_settings;
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
     m.background = { service_worker: 'scripts/background.js' };
   }
 });
-const chromiumZip = path.join(DIST, `du-studio-chromium-v${VERSION}.zip`);
-writeZip(chromiumDir, chromiumZip);
 
-// 2. Firefox
+// 2. Firefox unpacked
 const firefoxDir = path.join(DIST, 'firefox');
-stageTree(firefoxDir, (m) => {
+copyTarget(firefoxDir, (m) => {
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
     m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'] };
   }
@@ -135,8 +142,15 @@ stageTree(firefoxDir, (m) => {
     gecko_android: { strict_min_version: '120.0' }
   };
 });
-const firefoxXpi = path.join(DIST, `du-studio-firefox-v${VERSION}.xpi`);
-writeZip(firefoxDir, firefoxXpi);
+
+// 3. Safari unpacked
+const safariDir = path.join(DIST, 'safari');
+copyTarget(safariDir, (m) => {
+  delete m.browser_specific_settings;
+  if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
+    m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'], persistent: false };
+  }
+});
 
 // Self-hosted Firefox updates.json
 const updatesManifest = {
@@ -153,42 +167,43 @@ const updatesManifest = {
 };
 fs.writeFileSync(path.join(ROOT, 'updates.json'), JSON.stringify(updatesManifest, null, 2) + '\n', 'utf8');
 
-// 3. Safari Web Extension
-const safariDir = path.join(DIST, 'safari');
-stageTree(safariDir, (m) => {
-  delete m.browser_specific_settings;
-  if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
-    m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'], persistent: false };
-  }
-});
-const safariZip = path.join(DIST, `du-studio-safari-v${VERSION}.zip`);
-writeZip(safariDir, safariZip);
+if (UNPACKED_ONLY) {
+  console.log(`Prepared unpacked targets for Digital University Studio v${VERSION} in dist/{chromium,firefox,safari}.`);
+  process.exit(0);
+}
 
-// 4. Universal Userscript (.user.js)
-const readIf = (rel) => {
+const chromiumZip = path.join(DIST, `du-studio-chromium-v${VERSION}.zip`);
+const firefoxXpi = path.join(DIST, `du-studio-firefox-v${VERSION}.xpi`);
+const safariZip = path.join(DIST, `du-studio-safari-v${VERSION}.zip`);
+new SimpleZipWriter().addDirectory(chromiumDir).save(chromiumZip);
+new SimpleZipWriter().addDirectory(firefoxDir).save(firefoxXpi);
+new SimpleZipWriter().addDirectory(safariDir).save(safariZip);
+
+const readSrc = (rel) => {
   const full = path.join(SRC, rel);
   return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
 };
 
 const cssBundle = ['styles/tokens.css', 'styles/layout.css', 'styles/pages.css', 'styles/studio.css']
-  .map(readIf)
+  .map(readSrc)
   .filter(Boolean)
   .join('\n\n');
 
 const startScripts = ['scripts/webext.js', 'scripts/fonts.js', 'scripts/universities.js', 'scripts/themes.js', 'scripts/theme-boot.js', 'scripts/app.js']
-  .map(readIf)
+  .map(readSrc)
   .filter(Boolean)
   .join('\n\n');
 
 const endScripts = ['scripts/router.js', 'scripts/studio.js']
-  .map(readIf)
+  .map(readSrc)
   .filter(Boolean)
   .join('\n\n');
 
-const fontUrls = Object.fromEntries(['cyrillic', 'cyrillic-ext', 'latin'].filter((s) => fs.existsSync(path.join(SRC, 'fonts', `montserrat-${s}.woff2`))).map((subset) => [
-  subset,
-  'data:font/woff2;base64,' + fs.readFileSync(path.join(SRC, 'fonts', `montserrat-${subset}.woff2`)).toString('base64')
-]));
+const fontUrls = Object.fromEntries(
+  ['cyrillic', 'cyrillic-ext', 'latin']
+    .filter((s) => fs.existsSync(path.join(SRC, 'fonts', `montserrat-${s}.woff2`)))
+    .map((s) => [s, 'data:font/woff2;base64,' + fs.readFileSync(path.join(SRC, 'fonts', `montserrat-${s}.woff2`)).toString('base64')])
+);
 
 const userscript = `// ==UserScript==
 // @name         Digital University Studio

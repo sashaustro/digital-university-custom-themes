@@ -398,16 +398,36 @@ html[data-du-enabled="true"] #schedule .nav-container :is(button, a.table-list-b
   color: var(--du-blue) !important;
 }
 
-html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .semester-week-btn, .view-btn.active, .active-view, .table-list-btn.active) {
+html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .view-btn.active, .active-view, .table-list-btn.active) {
   background: var(--du-blue-deep) !important;
   border-color: var(--du-blue-deep) !important;
   color: var(--du-on-accent, #FFFFFF) !important;
 }
 
-html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .semester-week-btn, .view-btn.active, .active-view, .table-list-btn.active):hover {
+html[data-du-enabled="true"] #schedule .nav-container :is(.week-toggle-btn, .view-btn.active, .active-view, .table-list-btn.active):hover {
   background: var(--du-blue-hover) !important;
   border-color: var(--du-blue-hover) !important;
   color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+/* Week navigation arrows (< 13 тиждень >): clean subtle icon buttons, never solid filled squares */
+html[data-du-enabled="true"] #schedule .nav-container .semester-week-btn {
+  min-width: 32px !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] #schedule .nav-container .semester-week-btn :is(i, svg, span) {
+  color: inherit !important;
+}
+
+html[data-du-enabled="true"] #schedule .nav-container .semester-week-btn:hover {
+  background: var(--du-blue-soft) !important;
+  border-color: var(--du-blue) !important;
+  color: var(--du-blue) !important;
 }
 
 html[data-du-enabled="true"] #schedule .view-switcher {
@@ -534,8 +554,7 @@ html[data-du-enabled="true"] #schedule .grid-header-row > * {
   font-size: var(--du-text-xs) !important;
 }
 
-html[data-du-enabled="true"] #schedule .grid-header-row > .today,
-html[data-du-enabled="true"] #schedule .grid-header-row > .current-day {
+html[data-du-enabled="true"] #schedule .grid-header-row > :is(.today, .current-day, .du-today-header) {
   background: var(--du-blue-deep) !important;
   color: var(--du-on-accent) !important;
   border-bottom: 3px solid var(--du-orange) !important;
@@ -554,7 +573,8 @@ html[data-du-enabled="true"] #schedule .grid-row:last-child {
   border-bottom: none !important;
 }
 
-html[data-du-enabled="true"] #schedule .time-cell {
+html[data-du-enabled="true"] #schedule .time-cell,
+html[data-du-enabled="true"] #schedule .grid-row > :first-child {
   position: sticky !important;
   left: 0 !important;
   z-index: 4 !important;
@@ -570,7 +590,7 @@ html[data-du-enabled="true"] #schedule .time-cell {
   font-variant-numeric: tabular-nums;
 }
 
-html[data-du-enabled="true"] #schedule .time-cell * {
+html[data-du-enabled="true"] #schedule :is(.time-cell, .grid-row > :first-child) * {
   border-color: transparent !important;
   background: transparent !important;
 }

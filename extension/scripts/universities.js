@@ -1,6 +1,8 @@
 (() => {
-  const wrapIcon = (paths, size = 18) =>
-    `<svg class="du-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${paths}</svg>`;
+  'use strict';
+
+  const makeSvg = (inner, size = 18) =>
+    `<svg class="du-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
   const makeCrest = (label, bgColor, accentColor) =>
     `<svg class="du-crest-svg" width="30" height="30" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -39,23 +41,24 @@
     }
   };
 
+  // Original rounded vector icon set authored for Digital University Studio
   const ROUTE_ICONS = {
-    '/student/session': wrapIcon('<path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>'),
-    '/student/schedule': wrapIcon('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M13 14h3M8 18h3"/>'),
-    '/student/session-schedule': wrapIcon('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18"/><circle cx="15" cy="15" r="3"/><path d="M15 13.5V15l1 1"/>'),
-    '/student/qualification-work': wrapIcon('<path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 9v6"/>'),
-    '/student/elective-choice': wrapIcon('<path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/>'),
-    '/student/individual-plan': wrapIcon('<path d="M4 5h16M4 10h16M4 15h10M4 20h10M17 15l2 2 3-4"/>'),
-    '/student/poll': wrapIcon('<path d="M4 4h16v12H9l-5 4V4z"/><path d="M8 9h8M8 12.5h5"/>'),
-    '/student/bypass-sheet': wrapIcon('<path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L7.5 5M4 12l1.5 1.5L7.5 11M4 18h2"/>'),
-    '/student/financial-documents': wrapIcon('<path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 3l9 5H3l9-5z"/>'),
-    '/student/fee': wrapIcon('<rect x="2" y="5" width="20" height="14"/><path d="M2 10h20M16 14h2"/>'),
-    '/student/contract': wrapIcon('<path d="M6 2h9l5 5v15H6V2z"/><path d="M14 2v6h6M9 12h6M9 16h4"/>'),
-    '/student/acknowledgement': wrapIcon('<path d="M4 4h16v16H4V4z"/><path d="M8 12l3 3 5-6"/>'),
-    '/student/student/personal-info': wrapIcon('<rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.2"/><path d="M6 16c.6-1.8 2-2.6 3-2.6s2.4.8 3 2.6M14 9h4M14 13h4"/>'),
-    '/student/name-transliteration': wrapIcon('<path d="M3 6h10M8 4v2M4 15c2.5-1.5 4.5-4.5 5.5-9M5.5 9c1 2.2 2.4 4.2 4.5 5.5"/><path d="M13 19l4-10 4 10M14.5 16h5"/>'),
-    '/student/settings': wrapIcon('<rect x="3" y="4" width="18" height="16"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17.5c1-2.2 2.6-3.3 4.5-3.3s3.5 1.1 4.5 3.3"/>'),
-    '/site/change-password': wrapIcon('<rect x="4" y="10" width="16" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>')
+    '/student/session': makeSvg('<line x1="5" y1="20" x2="19" y2="20"/><rect x="6" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15" y="10" width="3" height="7" rx="1"/>'),
+    '/student/schedule': makeSvg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="12" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/>'),
+    '/student/session-schedule': makeSvg('<rect x="3" y="5" width="15" height="15" rx="2.5"/><line x1="7" y1="3" x2="7" y2="6.5"/><line x1="14" y1="3" x2="14" y2="6.5"/><line x1="3" y1="9.5" x2="18" y2="9.5"/><circle cx="16.5" cy="16.5" r="4"/><polyline points="16.5 14.5 16.5 16.5 18 17.5"/>'),
+    '/student/qualification-work': makeSvg('<polygon points="12 4 21 8.5 12 13 3 8.5 12 4"/><polyline points="6.5 10.8 6.5 16.2 12 19 17.5 16.2 17.5 10.8"/><line x1="21" y1="9" x2="21" y2="14.5"/>'),
+    '/student/elective-choice': makeSvg('<polygon points="12 3.5 20 7.5 12 11.5 4 7.5 12 3.5"/><polyline points="4 12 12 16 20 12"/><polyline points="4 16.5 12 20.5 20 16.5"/>'),
+    '/student/individual-plan': makeSvg('<rect x="4" y="3.5" width="16" height="17" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/><polyline points="14.5 16 16 17.5 18.5 14.5"/>'),
+    '/student/poll': makeSvg('<rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><polyline points="8 16.5 6 20 11 16.5"/><line x1="7.5" y1="9" x2="16.5" y2="9"/><line x1="7.5" y1="12.5" x2="13.5" y2="12.5"/>'),
+    '/student/bypass-sheet': makeSvg('<polyline points="4.5 7 6 8.5 8.5 5.5"/><line x1="11" y1="7" x2="19.5" y2="7"/><polyline points="4.5 12.5 6 14 8.5 11"/><line x1="11" y1="12.5" x2="19.5" y2="12.5"/><circle cx="6" cy="18" r="1.2"/><line x1="11" y1="18" x2="19.5" y2="18"/>'),
+    '/student/financial-documents': makeSvg('<polygon points="12 3.5 20.5 8 3.5 8 12 3.5"/><line x1="5.5" y1="10.5" x2="5.5" y2="17.5"/><line x1="10" y1="10.5" x2="10" y2="17.5"/><line x1="14" y1="10.5" x2="14" y2="17.5"/><line x1="18.5" y1="10.5" x2="18.5" y2="17.5"/><line x1="3" y1="19.5" x2="21" y2="19.5"/>'),
+    '/student/fee': makeSvg('<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="15.5" y1="14.5" x2="18.5" y2="14.5"/>'),
+    '/student/contract': makeSvg('<polygon points="6 3 14.5 3 19 7.5 19 21 6 21 6 3"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="12.5" x2="15.5" y2="12.5"/><line x1="9" y1="16" x2="13.5" y2="16"/>'),
+    '/student/acknowledgement': makeSvg('<rect x="4" y="4" width="16" height="16" rx="3"/><polyline points="8.5 12.2 11 14.8 16 9.5"/>'),
+    '/student/student/personal-info': makeSvg('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10.2" r="2.2"/><line x1="14" y1="9.5" x2="18" y2="9.5"/><line x1="14" y1="13" x2="17.5" y2="13"/><polyline points="6 16.2 7.5 14.5 10.5 14.5 12 16.2"/>'),
+    '/student/name-transliteration': makeSvg('<line x1="4" y1="6.5" x2="11.5" y2="6.5"/><line x1="7.8" y1="4.5" x2="7.8" y2="6.5"/><polyline points="5 15 8 11 10 6.5"/><line x1="6.2" y1="9.8" x2="10.2" y2="14.2"/><polyline points="13.5 19 17 10 20.5 19"/><line x1="14.8" y1="16" x2="19.2" y2="16"/>'),
+    '/student/settings': makeSvg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><polyline points="7.5 17 9.5 14.8 14.5 14.8 16.5 17"/>'),
+    '/site/change-password': makeSvg('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><polyline points="8.5 10.5 8.5 7 10 5 14 5 15.5 7 15.5 10.5"/><circle cx="12" cy="15.5" r="1.2"/>')
   };
 
   const ROUTE_ALIASES = {
@@ -64,23 +67,23 @@
   };
 
   const UI_ICONS = {
-    search: wrapIcon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 16),
-    sun: wrapIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 17),
-    moon: wrapIcon('<path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>', 17),
-    menu: wrapIcon('<path d="M3 6h18M3 12h18M3 18h18"/>', 18),
-    close: wrapIcon('<path d="M5 5l14 14M19 5L5 19"/>', 17),
-    collapse: wrapIcon('<path d="M15 4v16M9 8l-4 4 4 4"/>', 17),
-    expand: wrapIcon('<path d="M9 4v16M15 8l4 4-4 4"/>', 17),
-    logout: wrapIcon('<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>', 17),
-    group: wrapIcon('<circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3 2.8-4.5 6-4.5s5.4 1.5 6 4.5"/><circle cx="17" cy="9" r="2.2"/><path d="M17 14.5c2 0 3.6 1 4 3.5"/>', 16),
-    eye: wrapIcon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 15),
-    eyeOff: wrapIcon('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', 15),
-    arrowLeft: wrapIcon('<path d="M19 12H5M11 6l-6 6 6 6"/>', 16),
-    palette: wrapIcon('<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="14.5" r="1.4" fill="currentColor"/>', 17),
-    clock: wrapIcon('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 16),
-    sparkles: wrapIcon('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/>', 16),
-    calculator: wrapIcon('<rect x="4" y="2" width="16" height="20"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15v4M8 19h2M12 19h2"/>', 16),
-    fallback: wrapIcon('<rect x="4" y="4" width="16" height="16"/><path d="M9 12h6"/>', 18)
+    search: makeSvg('<circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/>', 16),
+    sun: makeSvg('<circle cx="12" cy="12" r="4"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="5.2" y1="5.2" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="18.8" y2="18.8"/><line x1="18.8" y1="5.2" x2="17.3" y2="6.7"/><line x1="6.7" y1="17.3" x2="5.2" y2="18.8"/>', 17),
+    moon: makeSvg('<path d="M19.5 14.8A7.8 7.8 0 0 1 9.2 4.5a7.2 7.2 0 1 0 10.3 10.3Z"/>', 17),
+    menu: makeSvg('<line x1="3.5" y1="6.5" x2="20.5" y2="6.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="3.5" y1="17.5" x2="20.5" y2="17.5"/>', 18),
+    close: makeSvg('<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>', 17),
+    collapse: makeSvg('<line x1="16" y1="4.5" x2="16" y2="19.5"/><polyline points="10.5 8 6.5 12 10.5 16"/>', 17),
+    expand: makeSvg('<line x1="8" y1="4.5" x2="8" y2="19.5"/><polyline points="13.5 8 17.5 12 13.5 16"/>', 17),
+    logout: makeSvg('<polyline points="9.5 20 5 20 5 4 9.5 4"/><polyline points="15.5 16.5 20 12 15.5 7.5"/><line x1="20" y1="12" x2="9.5" y2="12"/>', 17),
+    group: makeSvg('<circle cx="9" cy="8.2" r="2.8"/><polyline points="4 18.5 6 15 12 15 14 18.5"/><circle cx="16.8" cy="9.2" r="2"/><polyline points="16.5 15 19.2 15 20.5 18"/>', 16),
+    eye: makeSvg('<ellipse cx="12" cy="12" rx="9" ry="5.5"/><circle cx="12" cy="12" r="2.5"/>', 15),
+    eyeOff: makeSvg('<ellipse cx="12" cy="12" rx="9" ry="5.5"/><line x1="4" y1="4" x2="20" y2="20"/>', 15),
+    arrowLeft: makeSvg('<line x1="19" y1="12" x2="5" y2="12"/><polyline points="10.5 6.5 5 12 10.5 17.5"/>', 16),
+    palette: makeSvg('<circle cx="12" cy="12" r="8.8"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="14.8" r="1.3" fill="currentColor"/>', 17),
+    clock: makeSvg('<circle cx="12" cy="12" r="8.2"/><polyline points="12 7.8 12 12 15.2 13.8"/>', 16),
+    sparkles: makeSvg('<polygon points="12 3.5 13.8 9.2 19.5 11 13.8 12.8 12 18.5 10.2 12.8 4.5 11 10.2 9.2 12 3.5"/>', 16),
+    calculator: makeSvg('<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><circle cx="8.5" cy="11.5" r="0.8"/><circle cx="12" cy="11.5" r="0.8"/><circle cx="15.5" cy="11.5" r="0.8"/><circle cx="8.5" cy="15.5" r="0.8"/><circle cx="12" cy="15.5" r="0.8"/><line x1="15.5" y1="15" x2="15.5" y2="18.5"/>', 16),
+    fallback: makeSvg('<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><line x1="9" y1="12" x2="15" y2="12"/>', 18)
   };
 
   const resolveByHost = (hostname) => {
@@ -92,6 +95,7 @@
   };
 
   const current = resolveByHost();
+  const brand = { ...current, crest: current.monogram };
 
   const forRoute = (href) => {
     if (!href) return UI_ICONS.fallback;
@@ -106,16 +110,21 @@
     }
   };
 
+  const monograms = {
+    ztu: UNIVERSITIES.ztu.monogram,
+    kai: UNIVERSITIES.kai.monogram,
+    nau: UNIVERSITIES.nau.monogram
+  };
+
   window.__DU_UNIVERSITIES__ = {
     UNIVERSITIES,
     current,
+    brand,
+    crest: current.monogram,
+    crests: monograms,
     resolveByHost,
     ui: UI_ICONS,
     forRoute,
-    monograms: {
-      ztu: UNIVERSITIES.ztu.monogram,
-      kai: UNIVERSITIES.kai.monogram,
-      nau: UNIVERSITIES.nau.monogram
-    }
+    monograms
   };
 })();

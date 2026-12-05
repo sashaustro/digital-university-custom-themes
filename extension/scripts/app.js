@@ -116,32 +116,36 @@
     });
   };
 
+  const watchedAvatars = new WeakSet();
   const markProfilePhotoLoading = () => {
-    document.querySelectorAll('.menu-aside .user-card .student-image').forEach((img) => {
-      let frame = img.parentElement;
-      if (!frame || !frame.classList.contains('du-avatar')) {
-        frame = document.createElement('span');
-        frame.className = 'du-avatar';
-        img.replaceWith(frame);
-        frame.appendChild(img);
+    const photos = document.querySelectorAll('.menu-aside .user-card .student-image');
+    for (const photo of photos) {
+      if (!photo.parentElement?.classList.contains('du-avatar')) {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'du-avatar';
+        photo.insertAdjacentElement('beforebegin', wrapper);
+        wrapper.appendChild(photo);
       }
-      if (img.complete || img.dataset.duWatched === 'true') return;
-      img.dataset.duWatched = 'true';
+      if (photo.complete || watchedAvatars.has(photo)) continue;
+      watchedAvatars.add(photo);
 
-      let settled = false;
-      const done = () => {
-        settled = true;
-        img.removeAttribute('data-du-loading');
-        frame.removeAttribute('data-du-loading');
+      const holder = photo.parentElement;
+      const clearState = () => {
+        photo.removeAttribute('data-du-loading');
+        holder?.removeAttribute('data-du-loading');
       };
-      img.addEventListener('load', done, { once: true });
-      img.addEventListener('error', done, { once: true });
-      setTimeout(() => {
-        if (settled || img.complete) return;
-        img.setAttribute('data-du-loading', 'true');
-        frame.setAttribute('data-du-loading', 'true');
+      const revealTimer = window.setTimeout(() => {
+        if (photo.complete) return;
+        photo.setAttribute('data-du-loading', 'true');
+        holder?.setAttribute('data-du-loading', 'true');
       }, PHOTO_DELAY_MS);
-    });
+      const onFinish = () => {
+        window.clearTimeout(revealTimer);
+        clearState();
+      };
+      photo.addEventListener('load', onFinish, { once: true });
+      photo.addEventListener('error', onFinish, { once: true });
+    }
   };
 
   const eduState = { singleOnly: false };
@@ -1002,8 +1006,16 @@
       switcher.prepend(timeBtn);
     }
 
-    // Format time cells for inline toggle
-    root.querySelectorAll('.schedule-grid .time-cell').forEach((cell) => {
+    // Highlight today's column header by matching current DD.MM if host didn't mark it
+    const now = new Date();
+    const todayToken = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+    root.querySelectorAll('.schedule-grid .grid-header-row > *').forEach((hdr) => {
+      const hasTodayDate = (hdr.textContent || '').includes(todayToken);
+      hdr.classList.toggle('du-today-header', hasTodayDate);
+    });
+
+    // Format time cells (first column of every .grid-row or explicit .time-cell) for inline 08:30 toggle
+    root.querySelectorAll('.schedule-grid .time-cell, .schedule-grid .grid-row > :first-child').forEach((cell) => {
       if (cell.classList.contains('du-time-cell-parsed')) return;
       const nums = (cell.textContent || '').match(/\d{1,2}/g);
       if (!nums || nums.length < 4) return;
