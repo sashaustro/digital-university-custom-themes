@@ -137,15 +137,15 @@ html[data-du-enabled="true"] {
   --du-text-2xs: 0.6875rem;
   --du-text-xs: 0.75rem;
   --du-text-sm: 0.8125rem;
-  --du-text-base: 0.9375rem;
-  --du-text-md: 1rem;
-  --du-text-lg: 1.125rem;
-  --du-text-xl: 1.375rem;
-  --du-text-2xl: 1.75rem;
+  --du-text-base: 0.875rem;
+  --du-text-md: 0.9375rem;
+  --du-text-lg: 1.0625rem;
+  --du-text-xl: 1.3125rem;
+  --du-text-2xl: 1.625rem;
 
   /* Shell geometry & radii */
   --du-font: "Montserrat", "Montserrat Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --du-sidebar-width: 264px;
+  --du-sidebar-width: 280px;
   --du-sidebar-rail: 72px;
   --du-topbar-height: 56px;
   --du-content-max-width: 1360px;

@@ -119,39 +119,63 @@
     return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
   };
 
-  // Local bundled Montserrat (extension/scripts/fonts.js) + zero-network system font stacks
+  // Local bundled OFL fonts (Montserrat, Nunito, Comfortaa, JetBrains Mono via fonts.js) + zero-network distinct system stacks
   const FONTS = {
     montserrat: {
       id: 'montserrat',
       name: 'Montserrat (Локальний)',
       stack: '"Montserrat", "Montserrat Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
     },
+    nunito: {
+      id: 'nunito',
+      name: 'Nunito (Локальний м’який)',
+      stack: '"Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif'
+    },
+    comfortaa: {
+      id: 'comfortaa',
+      name: 'Comfortaa (Локальний округлий)',
+      stack: '"Comfortaa", ui-rounded, "Segoe UI", system-ui, sans-serif'
+    },
+    jetbrains: {
+      id: 'jetbrains',
+      name: 'JetBrains Mono (Кібер)',
+      stack: '"JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace'
+    },
     system: {
       id: 'system',
-      name: 'Системний (Sans)',
-      stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      name: 'Системний (Segoe UI / Sans)',
+      stack: '"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif'
+    },
+    humanist: {
+      id: 'humanist',
+      name: 'Гуманістичний (Trebuchet)',
+      stack: '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif'
     },
     rounded: {
       id: 'rounded',
-      name: 'М’який (Rounded)',
-      stack: 'ui-rounded, "SF Pro Rounded", "Montserrat", "Segoe UI", system-ui, sans-serif'
+      name: 'М’який (Bahnschrift / Rounded)',
+      stack: 'ui-rounded, "SF Pro Rounded", "Bahnschrift", "Trebuchet MS", sans-serif'
+    },
+    clean: {
+      id: 'clean',
+      name: 'Широкий (Verdana)',
+      stack: 'Verdana, Geneva, "Segoe UI", sans-serif'
     },
     mono: {
       id: 'mono',
-      name: 'Моноширинний (Кібер)',
-      stack: 'ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace'
+      name: 'Моноширинний (Cascadia / Consolas)',
+      stack: '"Cascadia Mono", "Consolas", ui-monospace, "SFMono-Regular", monospace'
     },
     serif: {
       id: 'serif',
-      name: 'Із засічками (Serif)',
-      stack: 'ui-serif, Georgia, "Times New Roman", serif'
+      name: 'Із засічками (Georgia Serif)',
+      stack: 'Georgia, "Times New Roman", ui-serif, serif'
     }
   };
 
   const resolveFontId = (id) => {
     if (FONTS[id]) return id;
-    if (id === 'nunito' || id === 'comfortaa') return 'rounded';
-    if (id === 'jetbrains') return 'mono';
+    if (id === 'inter') return 'system';
     return 'montserrat';
   };
 

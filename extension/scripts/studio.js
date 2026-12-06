@@ -1657,6 +1657,8 @@
       drawer.setAttribute('aria-hidden', String(!open));
       drawer.inert = !open;
       backdrop.inert = !open;
+      drawer.style.pointerEvents = open ? 'auto' : 'none';
+      if (open) drawer.querySelector('.du-studio__close')?.focus?.({ preventScroll: true });
     };
 
     drawer.querySelector('.du-studio__close').addEventListener('click', () => setOpen(false));
@@ -1710,7 +1712,12 @@
   });
 
   const initFx = () => {
-    if (isExtensionEnabled()) fxEngine.sync();
+    if (!isExtensionEnabled()) return;
+    fxEngine.sync();
+    if (window.__DU_OPEN_STUDIO_ON_READY__) {
+      window.__DU_OPEN_STUDIO_ON_READY__ = false;
+      window.__DU_STUDIO__.open();
+    }
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initFx, { once: true });
