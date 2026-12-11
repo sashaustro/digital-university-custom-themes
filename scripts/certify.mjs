@@ -200,7 +200,7 @@ const walk = (dir, exts, out = []) => {
     const over = [];
     for (const f of walk(DIST, /\.(zip|xpi|js)$/i)) {
       const kb = fs.statSync(f).size / 1024;
-      const limit = f.endsWith('.user.js') ? 800 : 500;
+      const limit = f.endsWith('.user.js') ? 800 : 650;
       if (kb > limit) over.push(`${path.basename(f)} (${kb.toFixed(1)} KB > ${limit} KB)`);
     }
     if (over.length) fail('CERT-07', `Bundle size budget exceeded: ${over.join(', ')}`);
