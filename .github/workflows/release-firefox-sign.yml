@@ -1,0 +1,95 @@
+name: Sign & Publish Firefox XPI (Unlisted AMO)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach signed XPI to (e.g. v1.3.3)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  sign-firefox-xpi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build browser packages
+        run: node scripts/build.mjs
+
+      - name: Verify certification
+        run: node scripts/certify.mjs
+
+      - name: Sign Firefox self-hosted XPI via AMO API (unlisted)
+        id: sign
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "AMO_JWT_ISSUER or AMO_JWT_SECRET is not configured in repository Secrets. Skipping signing."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          npx --yes web-ext sign \
+            --source-dir dist/firefox \
+            --artifacts-dir dist/signed-firefox \
+            --channel unlisted
+
+          SIGNED_FILE=$(ls dist/signed-firefox/*.xpi | head -n 1)
+          VERSION=$(node -p "require('./extension/manifest.json').version")
+          cp "$SIGNED_FILE" "dist/du-studio-firefox-v${VERSION}.xpi"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed Firefox XPI to GitHub Release
+        if: steps.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.sign.outputs.version }}"
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            if [ "${{ github.event_name }}" = "release" ]; then
+              TAG="${{ github.event.release.tag_name }}"
+            elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+              TAG="${GITHUB_REF_NAME}"
+            else
+              TAG="v${VERSION}"
+            fi
+          fi
+
+          XPI="dist/du-studio-firefox-v${VERSION}.xpi"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$XPI" --clobber
+          else
+            gh release create "$TAG" "$XPI" --title "Digital University Studio $TAG" --generate-notes
+          fi
+
+      - name: Sync updates.json on main when changed
+        if: steps.sign.outputs.signed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet updates.json; then
+            git checkout main
+            node scripts/build.mjs --unpacked-only
+            git add updates.json
+            git commit -m "chore: sync updates.json for v${{ steps.sign.outputs.version }}"
+            git push origin main
+          fi

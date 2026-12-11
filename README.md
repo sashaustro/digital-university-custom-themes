@@ -76,6 +76,15 @@ npm run verify    # Повна перевірка + збірка
 
 Детальні правила розробки та критерії сертифікації описані в [CONTRIBUTING.md](CONTRIBUTING.md) та [QUALITY_STANDARD.md](QUALITY_STANDARD.md).
 
+## Автоматичний підпис Firefox (.xpi) через AMO API
+
+Для автоматичного підпису self-hosted пакету `du-studio-firefox-vX.Y.Z.xpi` (Unlisted + автооновлення через `updates.json`) у workflow `.github/workflows/release-firefox-sign.yml` додай 2 секрети в репозиторії (`Settings -> Secrets and variables -> Actions -> New repository secret`):
+
+- `AMO_JWT_ISSUER` - JWT issuer (API key) з [addons.mozilla.org/developers/addon/api/key/](https://addons.mozilla.org/developers/addon/api/key/)
+- `AMO_JWT_SECRET` - JWT secret з тієї ж сторінки AMO API Credentials
+
+Після додавання секретів підпис запускається автоматично на кожен тег/реліз `v*` або вручну через **Actions -> Sign & Publish Firefox XPI (Unlisted AMO) -> Run workflow** (можна вказати існуючий тег, наприклад `v1.3.3`).
+
 ## Зворотний зв’язок
 
 - Баг-репорти та пропозиції: [GitHub Issues](https://github.com/sashaustro/digital-university-custom-themes/issues)

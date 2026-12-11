@@ -127,7 +127,7 @@ copyTarget(chromiumDir, (m) => {
   }
 });
 
-// 2. Firefox unpacked
+// 2. Firefox unpacked (self-hosted with update_url)
 const firefoxDir = path.join(DIST, 'firefox');
 copyTarget(firefoxDir, (m) => {
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
@@ -137,9 +137,26 @@ copyTarget(firefoxDir, (m) => {
     gecko: {
       id: FIREFOX_ID,
       strict_min_version: '121.0',
-      update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`
+      update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`,
+      data_collection_permissions: { required: ['none'] }
     },
-    gecko_android: { strict_min_version: '120.0' }
+    gecko_android: { strict_min_version: '121.0' }
+  };
+});
+
+// 2b. Firefox AMO Listed unpacked (no update_url, with data_collection_permissions)
+const firefoxAmoDir = path.join(DIST, 'firefox-amo');
+copyTarget(firefoxAmoDir, (m) => {
+  if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
+    m.background = { scripts: ['scripts/webext.js', 'scripts/background.js'] };
+  }
+  m.browser_specific_settings = {
+    gecko: {
+      id: FIREFOX_ID,
+      strict_min_version: '121.0',
+      data_collection_permissions: { required: ['none'] }
+    },
+    gecko_android: { strict_min_version: '121.0' }
   };
 });
 
@@ -174,9 +191,11 @@ if (UNPACKED_ONLY) {
 
 const chromiumZip = path.join(DIST, `du-studio-chromium-v${VERSION}.zip`);
 const firefoxXpi = path.join(DIST, `du-studio-firefox-v${VERSION}.xpi`);
+const firefoxAmoXpi = path.join(DIST, `du-studio-firefox-amo-v${VERSION}.xpi`);
 const safariZip = path.join(DIST, `du-studio-safari-v${VERSION}.zip`);
 new SimpleZipWriter().addDirectory(chromiumDir).save(chromiumZip);
 new SimpleZipWriter().addDirectory(firefoxDir).save(firefoxXpi);
+new SimpleZipWriter().addDirectory(firefoxAmoDir).save(firefoxAmoXpi);
 new SimpleZipWriter().addDirectory(safariDir).save(safariZip);
 
 const readSrc = (rel) => {
@@ -258,7 +277,7 @@ const userJsLatest = path.join(DIST, 'du-studio.user.js');
 fs.writeFileSync(userJsVer, userscript, 'utf8');
 fs.writeFileSync(userJsLatest, userscript, 'utf8');
 
-const artifacts = [chromiumZip, firefoxXpi, safariZip, userJsVer, userJsLatest];
+const artifacts = [chromiumZip, firefoxXpi, firefoxAmoXpi, safariZip, userJsVer, userJsLatest];
 const checksums = artifacts.map((p) => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   return `${hash}  ${path.basename(p)}`;
