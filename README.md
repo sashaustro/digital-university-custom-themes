@@ -42,11 +42,19 @@
 
 ## Встановлення
 
-Готові пакети для всіх браузерів доступні у розділі **[Releases](https://github.com/sashaustro/digital-university-custom-themes/releases/latest)**:
+| Браузер / платформа | Посилання | Статус / примітка |
+| --- | --- | --- |
+| **Chrome / Brave / Opera / Vivaldi** | [Chrome Web Store](https://chromewebstore.google.com/detail/kpoglekmlkpmibfnedilkpmlhnigdnfk) | На перевірці, стане доступним після схвалення Google |
+| **Firefox / Zen / Floorp** | [Firefox Add-ons (AMO)](https://addons.mozilla.org/uk/firefox/addon/digital-university-studio/) | На перевірці, стане доступним після схвалення Mozilla |
+| **Firefox (пряме встановлення)** | [GitHub Releases (`du-studio-firefox-v*.xpi`)](https://github.com/sashaustro/digital-university-custom-themes/releases/latest) | Підписаний `.xpi` з автооновленням із GitHub - працює вже зараз |
+| **Microsoft Edge** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/egohammakekkjpfpnpgebgbgkohpmih) | На перевірці, стане доступним після схвалення Microsoft |
+| **Userscript (Tampermonkey / Violentmonkey) та Safari** | [GitHub Releases (`du-studio.user.js` / `du-studio-safari-v*.zip`)](https://github.com/sashaustro/digital-university-custom-themes/releases/latest) | Доступно вже зараз |
+
+### Ручне встановлення з GitHub Releases
 
 - **Chrome / Edge / Brave / Opera / Vivaldi / Arc:** розпакуйте `du-studio-chromium-v*.zip` -> `chrome://extensions/` -> Режим розробника -> Завантажити розпаковане.
-- **Firefox / Zen / Floorp / LibreWolf / Waterfox:** встановіть `du-studio-firefox-v*.xpi` (або через `about:debugging` для тимчасового тестування).
-- **Safari / Tampermonkey / Violentmonkey:** імпортуйте `du-studio-v*.user.js`.
+- **Firefox / Zen / Floorp / LibreWolf / Waterfox:** встановіть підписаний `du-studio-firefox-v*.xpi` напряму з [Releases](https://github.com/sashaustro/digital-university-custom-themes/releases/latest).
+- **Safari / Tampermonkey / Violentmonkey:** імпортуйте `du-studio.user.js` або `du-studio-safari-v*.zip`.
 
 ## Про підпис, оновлення і перевірку файлів
 

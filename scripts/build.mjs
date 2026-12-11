@@ -144,7 +144,7 @@ copyTarget(firefoxDir, (m) => {
   };
 });
 
-// 2b. Firefox AMO Listed unpacked (no update_url, with data_collection_permissions)
+// 2b. Firefox AMO Listed unpacked (no update_url, dedicated AMO ID, with data_collection_permissions)
 const firefoxAmoDir = path.join(DIST, 'firefox-amo');
 copyTarget(firefoxAmoDir, (m) => {
   if (fs.existsSync(path.join(SRC, 'scripts', 'background.js'))) {
@@ -152,7 +152,7 @@ copyTarget(firefoxAmoDir, (m) => {
   }
   m.browser_specific_settings = {
     gecko: {
-      id: FIREFOX_ID,
+      id: 'du-studio-amo@sashaustro.dev',
       strict_min_version: '121.0',
       data_collection_permissions: { required: ['none'] }
     },
