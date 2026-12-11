@@ -136,7 +136,7 @@ copyTarget(firefoxDir, (m) => {
   m.browser_specific_settings = {
     gecko: {
       id: FIREFOX_ID,
-      strict_min_version: '109.0',
+      strict_min_version: '121.0',
       update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`
     },
     gecko_android: { strict_min_version: '120.0' }

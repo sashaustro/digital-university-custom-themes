@@ -201,28 +201,83 @@ html[data-du-enabled="true"] .table thead th {
   font-weight: 700;
 }
 
-html[data-du-enabled="true"] .alert {
+html[data-du-enabled="true"] .alert,
+html[data-du-enabled="true"] .site-content [role="alert"]:not([class*="du-"]) {
   border-radius: var(--du-radius-panel) !important;
   border: 1px solid var(--du-border) !important;
   background: var(--du-surface) !important;
   color: var(--du-ink) !important;
 }
 
+html[data-du-enabled="true"] .alert :is(a:not(.btn), .alert-link),
+html[data-du-enabled="true"] .site-content [role="alert"]:not([class*="du-"]) :is(a:not(.btn), .alert-link) {
+  color: var(--du-blue) !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+html[data-du-enabled="true"] .alert a.btn,
+html[data-du-enabled="true"] .site-content [role="alert"]:not([class*="du-"]) a.btn {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--du-blue-deep) 35%, transparent) !important;
+}
+
+html[data-du-enabled="true"] .alert a.btn:hover,
+html[data-du-enabled="true"] .alert a.btn:focus-visible,
+html[data-du-enabled="true"] .site-content [role="alert"]:not([class*="du-"]) a.btn:hover,
+html[data-du-enabled="true"] .site-content [role="alert"]:not([class*="du-"]) a.btn:focus-visible {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  text-decoration: none !important;
+}
+
 html[data-du-enabled="true"] .alert-info {
-  background: var(--du-blue-soft) !important;
+  background: color-mix(in srgb, var(--du-blue) 12%, var(--du-surface)) !important;
   border-color: var(--du-blue-ring) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .alert-warning {
+  background: color-mix(in srgb, var(--du-orange) 12%, var(--du-surface)) !important;
+  border-color: var(--du-orange-border) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .alert-warning :is(a:not(.btn), .alert-link) {
+  color: var(--du-orange-ink) !important;
 }
 
 html[data-du-enabled="true"] .alert-success {
-  background: var(--du-green-soft) !important;
+  background: color-mix(in srgb, var(--du-green) 13%, var(--du-surface)) !important;
   border-color: var(--du-green) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .alert-success :is(a:not(.btn), .alert-link, strong, b) {
   color: var(--du-green-ink) !important;
 }
 
-html[data-du-enabled="true"] .alert-danger {
-  background: var(--du-red-soft) !important;
+html[data-du-enabled="true"] .alert-danger,
+html[data-du-enabled="true"][data-du-theme="dark"] .site-content > div[style*="background"]:not([class*="du-"]):not(#schedule):not(.du-poll-info):not(.du-poll-footer) {
+  background: color-mix(in srgb, var(--du-red) 14%, var(--du-surface)) !important;
   border-color: var(--du-red) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .alert-danger :is(a:not(.btn), .alert-link, strong, b),
+html[data-du-enabled="true"][data-du-theme="dark"] .site-content > div[style*="background"]:not([class*="du-"]):not(#schedule):not(.du-poll-info):not(.du-poll-footer) :is(a:not(.btn), strong, b, h4, h5) {
   color: var(--du-red-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .site-content > div[style*="background"]:not([class*="du-"]):not(#schedule):not(.du-poll-info):not(.du-poll-footer) :is(p, span, div) {
+  color: var(--du-ink) !important;
 }
 
 /* Select2 Krajee BS4 themeable dropdowns */
@@ -1461,8 +1516,8 @@ html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item {
   background: var(--du-surface-subtle) !important;
 }
 
-html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.upper, .info, .info__name, .info__teacher, .show-more, .badges, .left-badges, .two-part, .agreed-block),
-html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item :is(.upper, .info, .info__name, .info__teacher, .show-more, .badges, .left-badges, .two-part, .agreed-block) {
+html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.upper, .info, .info__name, .info__teacher, .show-more, .two-part, .agreed-block),
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item :is(.upper, .info, .info__name, .info__teacher, .show-more, .two-part, .agreed-block) {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
@@ -1515,7 +1570,8 @@ html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"
 html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .badges {
   width: auto !important;
   justify-content: flex-start !important;
-  gap: 4px !important;
+  gap: 5px !important;
+  margin-bottom: 7px !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.edu-component, .is-selective, .agreed, .date-control, .date-block, .form-control-span, .bg-mandarine),
@@ -1612,6 +1668,11 @@ html[data-du-enabled="true"] #pointsContainer .badges {
   width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .badges,
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .badges {
+  margin-bottom: 6px !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer .left-badges,
@@ -1849,81 +1910,244 @@ html[data-du-enabled="true"] .session-block #pointsContainer .two-part__fill {
    5. Electives (/student/elective-choice)
    ========================================================================== */
 
+html[data-du-enabled="true"] .site-content:has(.elective-results, .er-container, .er-card) > :is(div, section):not(.alert):not([role="alert"]):not(.du-page-head),
+html[data-du-enabled="true"] .site-content:has(.elective-results, .er-container, .er-card) :is(.container, .container-lg, .container-xl),
 html[data-du-enabled="true"] .elective-results,
 html[data-du-enabled="true"] .er-container {
   display: flex !important;
   flex-direction: column !important;
   gap: 16px !important;
   width: 100% !important;
-  max-width: 1080px !important;
-  margin: 0 auto !important;
+  max-width: 1500px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
   color: var(--du-ink) !important;
 }
 
-html[data-du-enabled="true"] .elective-results .er-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+html[data-du-enabled="true"] .elective-results .er-container,
+html[data-du-enabled="true"] .elective-results > :is(div, section),
+html[data-du-enabled="true"] .er-container > :is(div, section) {
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
-html[data-du-enabled="true"] .elective-results .er-card,
-html[data-du-enabled="true"] .er-card {
+html[data-du-enabled="true"] :is(.elective-results, .er-container) > :is(h2, h3, .er-explanation-title) {
+  margin: 10px 0 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: var(--du-blue) !important;
+  font-size: 1.2rem !important;
+  font-weight: 700 !important;
+}
+
+/* Semester & detailed breakdown container cards */
+html[data-du-enabled="true"] :is(.er-section, .du-er-sem-card, .du-er-detail-card) {
   display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px 18px !important;
-  padding: 14px 18px !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin: 0 0 16px !important;
+  padding: 20px 22px !important;
   border-radius: var(--du-radius-panel) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   background: var(--du-surface) !important;
+  box-shadow: var(--du-card-glow, none) !important;
   color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] :is(.er-section, .du-er-sem-card, .du-er-detail-card):last-child {
+  margin-bottom: 0 !important;
+}
+
+html[data-du-enabled="true"] :is(.er-section, .du-er-sem-card, .du-er-detail-card) > :is(h2, h3, h4, .er-section-title) {
+  margin: 0 0 4px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--du-border) !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: var(--du-ink) !important;
+  letter-spacing: -0.01em;
+}
+
+html[data-du-enabled="true"] .du-er-detail-card > :is(h2, h3, h4, .er-section-title):not(:first-child) {
+  margin-top: 12px !important;
+}
+
+/* Catalog heading + inline "Призначено X з Y" pill */
+html[data-du-enabled="true"] .er-cat-head {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  margin: 6px 0 2px !important;
+  color: var(--du-ink) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .er-cat-head > :is(span, div, p, strong):first-child {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .elective-results .er-list,
+html[data-du-enabled="true"] .er-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+/* Elective discipline row card */
+html[data-du-enabled="true"] .elective-results .er-card,
+html[data-du-enabled="true"] .er-card {
+  position: relative !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 13px 18px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--du-border) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  box-shadow: none !important;
   transition: border-color var(--du-dur-fast) ease, background-color var(--du-dur-fast) ease;
 }
 
+html[data-du-enabled="true"] .er-card * {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  float: none !important;
+}
+
 html[data-du-enabled="true"] .er-card:hover {
-  border-color: var(--du-blue) !important;
+  border-color: var(--du-blue-ring) !important;
   background: var(--du-surface-hover) !important;
 }
 
+/* Assigned row highlight in detailed breakdown */
+html[data-du-enabled="true"] .er-card[data-du-er-status="assigned"] {
+  background: color-mix(in srgb, var(--du-green) 11%, var(--du-surface-subtle)) !important;
+  border-color: color-mix(in srgb, var(--du-green) 42%, transparent) !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="assigned"]:hover {
+  background: color-mix(in srgb, var(--du-green) 15%, var(--du-surface-subtle)) !important;
+  border-color: var(--du-green) !important;
+}
+
+/* Structured left (title + status pill) & right (priority label + square badge) */
+html[data-du-enabled="true"] .er-card .du-er-left {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html[data-du-enabled="true"] .er-card .du-er-right,
 html[data-du-enabled="true"] .er-card :is(.er-prio, .er-priority, .er-card__right, .er-card-right) {
-  position: static !important;
   display: inline-flex !important;
   align-items: center !important;
+  justify-content: flex-end !important;
   gap: 10px !important;
   flex: 0 0 auto !important;
   margin-left: auto !important;
   white-space: nowrap !important;
 }
 
+html[data-du-enabled="true"] .er-card .du-er-prio-label,
 html[data-du-enabled="true"] .er-card .er-prio-label {
-  position: static !important;
   margin: 0 !important;
   white-space: nowrap !important;
-  font-size: var(--du-text-xs) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  color: var(--du-ink-secondary) !important;
 }
 
+/* Rounded square priority badge */
+html[data-du-enabled="true"] .er-card .du-er-prio-num,
 html[data-du-enabled="true"] .er-card :is(.er-prio-badge, .er-prio-num, .er-priority-badge) {
-  position: static !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  padding: 0 8px !important;
-  border-radius: var(--du-radius-tag) !important;
-  font-weight: 700 !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-size: 0.875rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  background: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  border: 1px solid transparent !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="assigned"] .du-er-prio-num {
+  background: color-mix(in srgb, var(--du-green) 22%, var(--du-surface)) !important;
+  color: var(--du-green-ink) !important;
+  border-color: color-mix(in srgb, var(--du-green) 48%, transparent) !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="full"] .du-er-prio-num {
+  background: color-mix(in srgb, var(--du-red) 22%, var(--du-surface)) !important;
+  color: var(--du-red-ink) !important;
+  border-color: color-mix(in srgb, var(--du-red) 45%, transparent) !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="quota"] .du-er-prio-num {
+  background: var(--du-surface) !important;
+  color: var(--du-ink) !important;
+  border-color: var(--du-border-control) !important;
+}
+
+/* Status pills under subject title in detailed breakdown */
+html[data-du-enabled="true"] .er-card .du-er-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 10px !important;
+  border-radius: 6px !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  background: color-mix(in srgb, var(--du-ink) 7%, transparent) !important;
+  color: var(--du-ink-secondary) !important;
+  border: 1px solid var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="assigned"] .du-er-status-pill {
+  background: color-mix(in srgb, var(--du-green) 14%, transparent) !important;
+  color: var(--du-green-ink) !important;
+  border-color: color-mix(in srgb, var(--du-green) 50%, transparent) !important;
+}
+
+html[data-du-enabled="true"] .er-card[data-du-er-status="full"] .du-er-status-pill {
+  background: color-mix(in srgb, var(--du-red) 16%, transparent) !important;
+  color: var(--du-red-ink) !important;
+  border-color: color-mix(in srgb, var(--du-red) 38%, transparent) !important;
 }
 
 html[data-du-enabled="true"] .elective-results .er-need-section {
-  padding: 16px !important;
+  padding: 18px 20px !important;
   border-radius: var(--du-radius-panel) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   background: var(--du-surface) !important;
   color: var(--du-ink) !important;
 }
 
+/* Collapsible algorithm accordion with right + / - toggle */
 html[data-du-enabled="true"] details.du-er-accordion {
+  margin: 0 0 14px !important;
   border-radius: var(--du-radius-panel);
   border: var(--du-border-w) solid var(--du-border);
   background: var(--du-surface);
@@ -1931,13 +2155,41 @@ html[data-du-enabled="true"] details.du-er-accordion {
 }
 
 html[data-du-enabled="true"] details.du-er-accordion > summary {
-  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
   font-size: var(--du-text-sm);
   font-weight: 700;
   color: var(--du-ink);
   cursor: pointer;
   list-style: none;
+  background: var(--du-surface);
+}
+
+html[data-du-enabled="true"] details.du-er-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-du-enabled="true"] details.du-er-accordion > summary::after {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--du-border-control);
   background: var(--du-surface-subtle);
+  color: var(--du-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+html[data-du-enabled="true"] details.du-er-accordion[open] > summary::after {
+  content: '-';
 }
 
 html[data-du-enabled="true"] details.du-er-accordion > summary:hover {
@@ -1945,34 +2197,72 @@ html[data-du-enabled="true"] details.du-er-accordion > summary:hover {
 }
 
 html[data-du-enabled="true"] details.du-er-accordion .du-er-accordion__body {
-  padding: 14px 16px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--du-border);
   font-size: var(--du-text-sm);
   color: var(--du-ink-secondary);
 }
 
-html[data-du-enabled="true"] :is(.er-container, .er-section) {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  color: var(--du-ink) !important;
+html[data-du-enabled="true"] .er-header {
+  padding: 2px 0 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
-html[data-du-enabled="true"] .er-header {
-  padding: 16px 20px !important;
-  border-radius: var(--du-radius-panel) !important;
-  border: var(--du-border-w) solid var(--du-border) !important;
-  background: var(--du-surface) !important;
+html[data-du-enabled="true"] .er-header :is(h1, h2, h3, .er-title) {
+  color: var(--du-ink) !important;
+  font-weight: 800 !important;
+  margin: 0 0 4px !important;
 }
 
 html[data-du-enabled="true"] .er-subtitle,
 html[data-du-enabled="true"] .er-need-sub,
-html[data-du-enabled="true"] .er-need-meta,
-html[data-du-enabled="true"] .er-datetime,
-html[data-du-enabled="true"] .er-prio-label {
+html[data-du-enabled="true"] .er-need-meta {
   color: var(--du-ink-secondary) !important;
 }
 
-html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .er-need-card) {
+/* Success confirmation banners ("Дякуємо! Ваш вибір збережено" / "Запис успішно завершено") */
+html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .du-er-confirm-banner) {
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--du-green) 48%, transparent) !important;
+  background: color-mix(in srgb, var(--du-green) 13%, var(--du-surface)) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .du-er-confirm-banner) :is(.er-status-section, .er-submitted, .du-er-confirm-banner) {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .du-er-confirm-banner) :is(p, span, div) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .du-er-confirm-banner) :is(h3, h4, strong, b, .er-submitted-title, [class*="title"]) {
+  color: var(--du-green-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .du-er-confirm-banner) .er-datetime {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 3px 10px !important;
+  border-radius: 7px !important;
+  background: var(--du-blue-soft) !important;
+  border: 1px solid var(--du-blue-ring) !important;
+  color: var(--du-ink) !important;
+  font-weight: 600 !important;
+}
+
+html[data-du-enabled="true"] .er-need-card {
   padding: 14px 18px !important;
   border-radius: var(--du-radius-panel) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
@@ -1980,43 +2270,280 @@ html[data-du-enabled="true"] :is(.er-status-section, .er-submitted, .er-need-car
   color: var(--du-ink) !important;
 }
 
-html[data-du-enabled="true"] :is(.er-cat-head, .er-section-title) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--du-ink) !important;
-  font-weight: 700 !important;
-}
-
 html[data-du-enabled="true"] .er-disc-name,
 html[data-du-enabled="true"] .er-need-name {
   color: var(--du-ink) !important;
+  font-size: 0.9375rem !important;
   font-weight: 700 !important;
+  line-height: 1.35 !important;
 }
 
 html[data-du-enabled="true"] :is(.er-badge, .er-cat-count, .er-status-badge) {
   display: inline-flex !important;
   align-items: center !important;
-  border-radius: 999px !important;
-  padding: 4px 11px !important;
-  font-size: var(--du-text-xs) !important;
+  border-radius: 7px !important;
+  padding: 3px 10px !important;
+  font-size: 0.75rem !important;
   font-weight: 700 !important;
-  background: var(--du-blue-soft) !important;
+  background: color-mix(in srgb, var(--du-green) 14%, transparent) !important;
+  color: var(--du-green-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--du-green) 48%, transparent) !important;
+}
+
+/* ==========================================================================
+   5b. Polls & Surveys (/student/poll, /poll)
+   ========================================================================== */
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-dup-head {
+  display: none !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-page-head {
+  margin-bottom: 16px !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-page-head .du-page-title {
+  text-shadow: none !important;
+  font-size: 1.35rem !important;
+  line-height: 1.35 !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"][data-du-page="poll"] .du-page-head .du-page-title {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--du-blue) 28%, transparent) !important;
+}
+
+/* Eliminate all stark white/Bootstrap borders on survey grids, cards, and footers */
+html[data-du-enabled="true"][data-du-page="poll"] .site-content :not(.du-page-head):not(.du-page-head *):not(.du-poll-selected):not(.du-poll-info):not(.progress-bar) {
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 0 18px !important;
+  padding: 12px 18px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--du-red) 45%, transparent) !important;
+  background: color-mix(in srgb, var(--du-red) 12%, var(--du-surface)) !important;
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-sm) !important;
+  line-height: 1.45 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-info :is(p, span, div) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-info :is(i, svg) {
+  color: var(--du-red-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  background: var(--du-surface) !important;
+  border-style: hidden !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content table :is(th, td) {
+  border: 1px solid var(--du-border) !important;
+  background: var(--du-surface) !important;
+  color: var(--du-ink) !important;
+  padding: 10px 12px !important;
+  vertical-align: middle !important;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content table thead :is(th, td),
+html[data-du-enabled="true"][data-du-page="poll"] .site-content table th {
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content tr.du-poll-sec-row > :is(th, td),
+html[data-du-enabled="true"][data-du-page="poll"] .site-content div.du-poll-sec-row {
+  background: color-mix(in srgb, var(--du-blue) 12%, var(--du-surface-subtle)) !important;
   color: var(--du-blue) !important;
-  border: 1px solid var(--du-blue-ring) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  padding: 10px 14px !important;
+  letter-spacing: 0.01em;
+}
+
+/* Interactive answer cells: crisp hover & clean single-layer selected state */
+html[data-du-enabled="true"][data-du-page="poll"] .site-content td:has(input[type="radio"]),
+html[data-du-enabled="true"][data-du-page="poll"] .site-content td:has(input[type="checkbox"]) {
+  cursor: pointer !important;
+  text-align: center !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content td:has(input[type="radio"]):hover,
+html[data-du-enabled="true"][data-du-page="poll"] .site-content td:has(input[type="checkbox"]):hover {
+  background: color-mix(in srgb, var(--du-blue) 18%, var(--du-surface-subtle)) !important;
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content :is(
+  td.du-poll-selected,
+  th.du-poll-selected,
+  td:has(input[type="radio"]:checked),
+  td:has(input[type="checkbox"]:checked),
+  td.selected,
+  td.active
+) {
+  background: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  border-color: var(--du-blue) !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content :is(
+  td.du-poll-selected,
+  th.du-poll-selected,
+  td:has(input[type="radio"]:checked),
+  td:has(input[type="checkbox"]:checked),
+  td.selected,
+  td.active
+) * {
+  color: var(--du-on-accent, #FFFFFF) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-weight: 800 !important;
+}
+
+/* Standalone label selection fallback (for non-table div grids) */
+html[data-du-enabled="true"][data-du-page="poll"] .site-content :not(td):not(th) > label.du-poll-selected,
+html[data-du-enabled="true"][data-du-page="poll"] .site-content :not(td):not(th) > label:has(input[type="radio"]:checked) {
+  background: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  border-color: var(--du-blue) !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Subject card header & textarea inside poll */
+html[data-du-enabled="true"][data-du-page="poll"] .site-content .card,
+html[data-du-enabled="true"][data-du-page="poll"] .site-content [class*="poll-card"],
+html[data-du-enabled="true"][data-du-page="poll"] .site-content [class*="subject-card"] {
+  background: var(--du-surface) !important;
+  border: 1px solid var(--du-border-control) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+  margin-bottom: 18px !important;
+  overflow: hidden !important;
+  background-clip: padding-box !important;
+  box-shadow: var(--du-card-glow, 0 4px 18px rgba(0, 0, 0, 0.14)) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content .card-header {
+  background: var(--du-surface-subtle) !important;
+  border-bottom: 1px solid var(--du-border) !important;
+  color: var(--du-ink) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  padding: 14px 18px !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content textarea {
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border-control) !important;
+  border-radius: 10px !important;
+  color: var(--du-ink) !important;
+  padding: 12px 14px !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .site-content textarea:focus {
+  border-color: var(--du-blue) !important;
+  box-shadow: 0 0 0 3px var(--du-blue-soft) !important;
+  outline: none !important;
+}
+
+/* Sticky bottom progress & submit bar ("Відповідей 1 з 88 ... Завершити") */
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer {
+  background: var(--du-surface-solid) !important;
+  border: 1px solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+  padding: 14px 20px !important;
+  margin-top: 16px !important;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer :is(div, span, p, small) {
+  background: transparent !important;
+  color: var(--du-ink-secondary) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer .progress {
+  background: var(--du-surface-subtle) !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer .progress-bar {
+  background: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer :is(button, .btn, input[type="submit"]) {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-weight: 700 !important;
+  border-radius: var(--du-radius-control) !important;
+  padding: 9px 26px !important;
+}
+
+html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer :is(button, .btn, input[type="submit"]):hover:not(:disabled) {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+}
+
+/* Poll list card: period pill right next to the "Відкрито" status badge on the right */
+html[data-du-enabled="true"] .du-poll-head-right {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-du-enabled="true"] .du-poll-period-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  min-height: 32px !important;
+  padding: 6px 13px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--du-border-control) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink-secondary) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
 }
 
 /* ==========================================================================
    6. Fee & Payments (/student/fee) - Grid Tiles & Copy Action Buttons
    ========================================================================== */
 
+html[data-du-enabled="true"] .site-content:has(.sfee-page) :is(.container, .container-lg, .container-xl),
 html[data-du-enabled="true"] .sfee-page {
   display: flex !important;
   flex-direction: column !important;
   gap: 18px !important;
   width: 100% !important;
-  max-width: 1080px !important;
+  max-width: 1480px !important;
   margin: 0 auto !important;
   color: var(--du-ink) !important;
 }
@@ -2319,17 +2846,32 @@ html[data-du-enabled="true"] .du-gpa-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+}
+
+html[data-du-enabled="true"] .du-gpa-bar.du-gpa-bar--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px;
+  border-radius: var(--du-radius-panel);
+  border: var(--du-border-w) solid var(--du-border);
+  background: var(--du-surface);
+  box-shadow: var(--du-card-glow, none);
+}
+
+@media (max-width: 1100px) {
+  html[data-du-enabled="true"] .du-gpa-bar.du-gpa-bar--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 html[data-du-enabled="true"] .du-gpa-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px;
-  border-radius: var(--du-radius-panel);
-  border: var(--du-border-w) solid var(--du-border);
-  background: var(--du-surface);
+  gap: 3px;
+  padding: 12px 15px;
+  border-radius: var(--du-radius-control);
+  border: 1px solid var(--du-border);
+  background: var(--du-surface-subtle);
   color: var(--du-ink);
 }
 
@@ -2340,10 +2882,26 @@ html[data-du-enabled="true"] .du-gpa-card__label {
 }
 
 html[data-du-enabled="true"] .du-gpa-card__value {
-  font-size: var(--du-text-xl);
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 800;
   color: var(--du-blue);
   font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+html[data-du-enabled="true"] .du-gpa-card--green .du-gpa-card__value {
+  color: var(--du-green-ink);
+}
+
+html[data-du-enabled="true"] .du-gpa-card--ink .du-gpa-card__value {
+  color: var(--du-ink);
+}
+
+html[data-du-enabled="true"] .du-gpa-card--ects .du-gpa-card__value {
+  color: var(--du-ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 html[data-du-enabled="true"] .du-gpa-card__meta {
@@ -2356,12 +2914,13 @@ html[data-du-enabled="true"] .du-plan-tools {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
+  gap: 10px 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
   border-radius: var(--du-radius-panel);
   border: var(--du-border-w) solid var(--du-border);
   background: var(--du-surface);
+  box-shadow: var(--du-card-glow, none);
 }
 
 html[data-du-enabled="true"] .du-filter-pills {
@@ -2379,6 +2938,13 @@ html[data-du-enabled="true"] .du-filter-pill {
   font-size: var(--du-text-xs);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease;
+}
+
+html[data-du-enabled="true"] .du-plan-tools .du-filter-pill {
+  border-radius: 8px;
+  padding: 7px 13px;
+  color: var(--du-ink);
 }
 
 html[data-du-enabled="true"] .du-filter-pill[aria-pressed="true"] {
@@ -2388,9 +2954,10 @@ html[data-du-enabled="true"] .du-filter-pill[aria-pressed="true"] {
 }
 
 html[data-du-enabled="true"] .du-plan-search {
+  flex: 1 1 260px;
   min-width: 210px;
-  height: 34px;
-  padding: 0 11px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: var(--du-radius-control);
   border: 1px solid var(--du-border-control);
   background: var(--du-surface-solid);
@@ -2398,10 +2965,27 @@ html[data-du-enabled="true"] .du-plan-search {
   font-size: var(--du-text-xs);
 }
 
+html[data-du-enabled="true"] .du-plan-count {
+  font-size: var(--du-text-xs);
+  font-weight: 600;
+  color: var(--du-ink-secondary);
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
 /* Fix double borders, white cards, odd-row white backgrounds & low-contrast labels inside .inp-student */
 html[data-du-enabled="true"] .inp-student :is(
+  .du-inp-surface,
   [class*="inp-info"],
   [class*="inp-meta"],
+  [class*="inp-detail"],
+  [class*="inp-passport"],
+  [class*="inp-profile"],
+  [class*="inp-grid"],
+  [class*="inp-strip"],
+  [class*="inp-facts"],
+  [class*="inp-props"],
+  [class*="inp-edu"],
   [class*="inp-schedule"],
   [class*="inp-card"],
   [class*="inp-box"],
@@ -2413,7 +2997,68 @@ html[data-du-enabled="true"] .inp-student :is(
   color: var(--du-ink) !important;
   border-color: var(--du-border) !important;
   border-radius: var(--du-radius-panel) !important;
+}
+
+html[data-du-enabled="true"] .inp-student :is(.du-inp-surface, .inp-schedule) {
+  border: var(--du-border-w) solid var(--du-border) !important;
+  box-shadow: var(--du-card-glow, none) !important;
+  padding: 14px 18px !important;
+}
+
+html[data-du-enabled="true"] .inp-student .inp-schedule :is([class*="badge"], [class*="chip"], [class*="pill"], [class*="tag"], [class*="course"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--du-blue-ring) !important;
+  background: var(--du-blue-soft) !important;
+  color: var(--du-blue) !important;
+  font-size: var(--du-text-2xs) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-surface :is(dt, small, label, .text-muted, .text-secondary) {
+  color: var(--du-ink-secondary) !important;
+  font-size: var(--du-text-2xs) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-surface :is(dd, strong, b, span, div) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-sign-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 20px !important;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--du-blue) 12%, var(--du-surface)), var(--du-surface) 70%) !important;
+  border: var(--du-border-w) solid color-mix(in srgb, var(--du-blue) 38%, var(--du-border)) !important;
+  border-radius: var(--du-radius-panel) !important;
+  box-shadow: var(--du-card-glow, none) !important;
+  padding: 16px 20px !important;
+  margin: 0 0 12px !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-sign-bar :is(div, section) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-sign-bar :is(p, div, span) {
+  color: var(--du-ink-secondary) !important;
+}
+
+html[data-du-enabled="true"] .inp-student .du-inp-sign-bar :is(strong, b, h4, h5, > div:first-child > div:first-child) {
+  color: var(--du-ink) !important;
+  font-weight: 700 !important;
 }
 
 html[data-du-enabled="true"] .inp-student :is([class*="inp-info"], [class*="inp-meta"], [class*="inp-schedule"]) :is(dt, small, .text-muted, .text-secondary, label) {
@@ -2484,6 +3129,18 @@ html[data-du-enabled="true"] .ack-stats > div {
 }
 
 /* Financial Documents (/student/financial-documents) */
+html[data-du-enabled="true"] .financial-documents,
+html[data-du-enabled="true"] .site-content:has(.financial-documents) > :is(.du-page-head, .alert, [role="alert"]) {
+  width: 100% !important;
+  max-width: 1240px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+html[data-du-enabled="true"] .site-content:has(.du-page-head) .financial-documents > :is(h1, h2, h3):first-child {
+  display: none !important;
+}
+
 html[data-du-enabled="true"] .financial-documents .form-card,
 html[data-du-enabled="true"] .financial-documents fieldset,
 html[data-du-enabled="true"] .financial-documents > form {
@@ -2556,14 +3213,38 @@ html[data-du-enabled="true"] .ntr-page .ntr-chip--muted {
 
 /* Student Photo Upload (/student/settings-photo) - balanced centered card */
 html[data-du-enabled="true"] .settings-photo {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
   width: 100% !important;
-  max-width: 540px !important;
-  margin: 12px auto !important;
-  padding: 28px 30px !important;
+  max-width: 680px !important;
+  margin: 18px auto !important;
+  padding: 32px 36px !important;
   border-radius: var(--du-radius-panel) !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   background: var(--du-surface) !important;
   color: var(--du-ink) !important;
+  text-align: center !important;
+}
+
+html[data-du-enabled="true"] .settings-photo > * {
+  width: 100% !important;
+  max-width: 560px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center !important;
+}
+
+html[data-du-enabled="true"] .settings-photo :is(.title, .description, p, form) {
+  width: 100% !important;
+  max-width: 560px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center !important;
+}
+
+html[data-du-enabled="true"] .settings-photo .title h1 {
+  margin: 0 0 12px !important;
   text-align: center !important;
 }
 
@@ -2575,10 +3256,11 @@ html[data-du-enabled="true"] .settings-photo .title h1::after {
 html[data-du-enabled="true"] .settings-photo .status {
   display: flex !important;
   justify-content: center !important;
+  width: 100% !important;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  margin: 16px 0 !important;
+  margin: 12px auto 10px !important;
   box-shadow: none !important;
 }
 
@@ -2588,7 +3270,7 @@ html[data-du-enabled="true"] .settings-photo .status .label {
   justify-content: center !important;
   width: auto !important;
   min-width: 220px !important;
-  padding: 8px 22px !important;
+  padding: 8px 24px !important;
   border-radius: 999px !important;
   border: 1px solid var(--du-blue-ring) !important;
   background: var(--du-blue-soft) !important;
@@ -2599,9 +3281,14 @@ html[data-du-enabled="true"] .settings-photo .status .label {
 }
 
 html[data-du-enabled="true"] .settings-photo .image-area {
-  margin: 14px auto 0 !important;
-  max-width: 340px !important;
-  min-height: 360px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  min-height: 350px !important;
+  margin: 6px auto 0 !important;
+  padding: 20px !important;
   border-radius: var(--du-radius-panel) !important;
   border: 1.5px dashed var(--du-border-control) !important;
   background: var(--du-surface-subtle) !important;

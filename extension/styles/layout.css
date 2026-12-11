@@ -900,6 +900,7 @@ html[data-du-enabled="true"] dialog.du-cmd-dialog {
 html[data-du-enabled="true"] dialog.du-cmd-dialog::backdrop {
   background: rgba(10, 16, 28, 0.56);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 html[data-du-enabled="true"] .du-cmd__search-wrap {
@@ -1019,6 +1020,59 @@ html[data-du-enabled="true"] .modal-body {
   color: var(--du-ink) !important;
 }
 
+/* Larger, more comfortable KEP / e-sign modal with iframe dark-theme adaptation & zero overflow */
+html[data-du-enabled="true"] .modal:has(iframe) .modal-dialog {
+  max-width: min(1060px, 94vw) !important;
+  width: min(1060px, 94vw) !important;
+  margin: 16px auto !important;
+}
+
+html[data-du-enabled="true"] .modal:has(iframe) .modal-content {
+  max-height: calc(100dvh - 32px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+html[data-du-enabled="true"] .modal:has(iframe) .modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+html[data-du-enabled="true"] .modal:has(iframe) .modal-body :has(> iframe) {
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  padding: 16px 22px !important;
+  border-radius: var(--du-radius-control) !important;
+  border: 1px solid var(--du-border) !important;
+  background: #ffffff !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .modal:has(iframe) .modal-body :has(> iframe:not([src*="diia"])) {
+  background: #171717 !important;
+}
+
+html[data-du-enabled="true"] .modal:has(iframe) iframe {
+  display: block !important;
+  width: 100% !important;
+  height: min(680px, 68dvh) !important;
+  min-height: 520px !important;
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: #ffffff;
+}
+
+html[data-du-enabled="true"] .modal:has(iframe) iframe:not([src*="diia"]) {
+  zoom: 0.9;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .modal:has(iframe) iframe:not([src*="diia"]) {
+  filter: invert(0.91) hue-rotate(180deg) contrast(0.96);
+}
+
 html[data-du-enabled="true"] .modal-footer {
   border-top: 1px solid var(--du-border) !important;
   padding: 12px 20px !important;
@@ -1037,18 +1091,300 @@ html[data-du-enabled="true"] #modalEducationList :is(.modal-education, .educatio
   background: var(--du-blue-soft) !important;
 }
 
+/* Semester selector & generic host modal option buttons, close button, dropdowns, popovers & list groups */
+html[data-du-enabled="true"] .modal :is(.close, .btn-close) {
+  color: var(--du-ink-secondary) !important;
+  text-shadow: none !important;
+  opacity: 0.85 !important;
+}
+
+html[data-du-enabled="true"] .modal :is(.close, .btn-close):hover {
+  color: var(--du-ink) !important;
+  opacity: 1 !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .modal .btn-close {
+  filter: invert(1) brightness(1.4);
+}
+
+html[data-du-enabled="true"] .modal :is(.modal-body, .modal-content) :is(
+  .semester-item,
+  .semester-option,
+  .semester-btn,
+  .list-group-item,
+  button:not(.close):not(.btn-close):not(.active):not(.selected):not(.bg-strong-blue):not(.btn-primary):not(.btn-strong-blue):not(.btn-danger):not(.btn-success),
+  a.btn:not(.active):not(.selected):not(.bg-strong-blue):not(.btn-primary):not(.btn-strong-blue):not(.btn-danger):not(.btn-success)
+) {
+  background: var(--du-surface-subtle) !important;
+  border: 1px solid var(--du-border) !important;
+  color: var(--du-ink) !important;
+  border-radius: var(--du-radius-control) !important;
+  box-shadow: none !important;
+  transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease;
+}
+
+html[data-du-enabled="true"] .modal :is(.modal-body, .modal-content) :is(
+  .semester-item,
+  .semester-option,
+  .semester-btn,
+  .list-group-item,
+  button:not(.close):not(.btn-close):not(.active):not(.selected):not(.bg-strong-blue):not(.btn-primary):not(.btn-strong-blue):not(.btn-danger):not(.btn-success),
+  a.btn:not(.active):not(.selected):not(.bg-strong-blue):not(.btn-primary):not(.btn-strong-blue):not(.btn-danger):not(.btn-success)
+):hover {
+  background: var(--du-blue-soft) !important;
+  border-color: var(--du-blue) !important;
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .modal :is(.modal-body, .modal-content) :is(
+  .active,
+  .selected,
+  .bg-strong-blue,
+  .btn-strong-blue,
+  .btn-primary
+) {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+html[data-du-enabled="true"] .teacher-modal,
+html[data-du-enabled="true"] .teachers-modal,
+html[data-du-enabled="true"] .point-item [class*="modal"],
+html[data-du-enabled="true"] .point-item [class*="popup"],
+html[data-du-enabled="true"] .dropdown-menu,
+html[data-du-enabled="true"] .popover {
+  background: var(--du-surface-solid) !important;
+  border: 1px solid var(--du-border-control) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-shadow-popover) !important;
+}
+
+html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) * {
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) :is(p, li, span, div, ul, ol) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) :is(h2, h3, h4, h5, [class*="title"], [class*="head"]) {
+  color: var(--du-blue) !important;
+  border-bottom-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) :is(button, .btn) {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) :is(button, .btn):hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+}
+
+html[data-du-enabled="true"] .popover-header {
+  background: var(--du-surface-subtle) !important;
+  border-bottom: 1px solid var(--du-border) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .popover-body,
+html[data-du-enabled="true"] .dropdown-item {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .dropdown-item:hover,
+html[data-du-enabled="true"] .dropdown-item:focus {
+  background: var(--du-blue-soft) !important;
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .list-group-item {
+  background: var(--du-surface-subtle) !important;
+  border-color: var(--du-border) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .input-group-text,
+html[data-du-enabled="true"] .page-link {
+  background: var(--du-surface-subtle) !important;
+  border-color: var(--du-border-control) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .page-item.active .page-link {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
 /* ==========================================================================
    Login & Standalone Change Password Screens
    ========================================================================== */
 
 html[data-du-enabled="true"] .site-login {
-  width: min(440px, calc(100% - 28px));
-  margin: 7vh auto;
-  padding: 28px !important;
-  border-radius: var(--du-radius-panel) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 56px !important;
+  width: 100% !important;
+  max-width: 1040px !important;
+  min-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding: 32px 24px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .site-login > :is(.row, div):has(.du-login-card) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 56px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-form-col {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card {
+  width: min(420px, 100%) !important;
+  flex: 0 0 min(420px, 100%) !important;
+  padding: 32px 34px !important;
+  border-radius: 16px !important;
   border: var(--du-border-w) solid var(--du-border) !important;
   background: var(--du-surface) !important;
-  box-shadow: var(--du-shadow-float) !important;
+  box-shadow: var(--du-card-glow, var(--du-shadow-float)) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card .form-control {
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--du-border-control) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-sm) !important;
+  box-shadow: none !important;
+}
+
+/* Vertically center the native password eye icon inside the 44px password field */
+html[data-du-enabled="true"] .site-login .du-login-card :has(> input[type="password"]),
+html[data-du-enabled="true"] .site-login .du-login-card :has(> input#loginform-password) {
+  position: relative !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card :is(
+  .password-toggle,
+  .toggle-password,
+  .show-password,
+  .password-icon,
+  [class*="eye"]
+) {
+  top: 28px !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card .form-control:focus {
+  border-color: var(--du-blue) !important;
+  box-shadow: 0 0 0 3px var(--du-blue-soft) !important;
+  outline: none !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card .form-control:autofill,
+html[data-du-enabled="true"] .site-login .du-login-card .form-control:-webkit-autofill,
+html[data-du-enabled="true"] .site-login .du-login-card .form-control:-webkit-autofill:hover,
+html[data-du-enabled="true"] .site-login .du-login-card .form-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--du-surface-subtle) inset !important;
+  box-shadow: 0 0 0 1000px var(--du-surface-subtle) inset !important;
+  -webkit-text-fill-color: var(--du-ink) !important;
+  caret-color: var(--du-ink) !important;
+  border-color: var(--du-border-control) !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card label {
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-sm) !important;
+  font-weight: 700 !important;
+  margin-bottom: 6px !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card :is(button[type="submit"], .btn-primary, .btn-strong-blue) {
+  width: 100% !important;
+  height: 44px !important;
+  margin-top: 8px !important;
+  border-radius: 10px !important;
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-size: var(--du-text-sm) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .site-login .du-login-card :is(button[type="submit"], .btn-primary, .btn-strong-blue):hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+}
+
+html[data-du-enabled="true"] .site-login :is(h1, h2, h3) {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"] .site-login img {
+  max-width: 420px !important;
+  width: 100% !important;
+  height: auto !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .site-login .du-login-art {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.65)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.28)) !important;
+}
+
+/* Crisp dark contour outline for the white "Кабінет Здобувача" image heading on light themes */
+html[data-du-enabled="true"][data-du-theme="light"] .site-login .du-login-form-col > :not(.du-login-card) :is(img, svg),
+html[data-du-enabled="true"][data-du-theme="light"] .site-login .du-login-form-col > :is(img, svg) {
+  filter:
+    drop-shadow(1px 0 0 rgba(15, 23, 42, 0.52))
+    drop-shadow(-1px 0 0 rgba(15, 23, 42, 0.52))
+    drop-shadow(0 1px 0 rgba(15, 23, 42, 0.52))
+    drop-shadow(0 -1px 0 rgba(15, 23, 42, 0.52))
+    drop-shadow(0 2px 6px rgba(15, 23, 42, 0.18)) !important;
+}
+
+@media (max-width: 860px) {
+  html[data-du-enabled="true"] .site-login,
+  html[data-du-enabled="true"] .site-login > :is(.row, div):has(.du-login-card) {
+    flex-direction: column !important;
+    gap: 28px !important;
+  }
 }
 
 html[data-du-enabled="true"] .du-login-head {
@@ -1056,29 +1392,33 @@ html[data-du-enabled="true"] .du-login-head {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 html[data-du-enabled="true"] .du-login-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 html[data-du-enabled="true"] .du-login-brand__text {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 html[data-du-enabled="true"] .du-login-brand__name {
-  font-size: var(--du-text-md);
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
   color: var(--du-ink);
+  line-height: 1.2;
 }
 
 html[data-du-enabled="true"] .du-login-brand__sub {
-  font-size: var(--du-text-xs);
-  color: var(--du-ink-secondary);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--du-ink);
+  line-height: 1.15;
 }
 
 html[data-du-enabled="true"] .du-pass-wrap {
@@ -1159,6 +1499,7 @@ html[data-du-enabled="true"] .du-drawer-backdrop {
   z-index: 890;
   background: rgba(10, 16, 28, 0.52);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--du-dur-mid) var(--du-ease);

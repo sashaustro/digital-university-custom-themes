@@ -361,7 +361,7 @@ html[data-du-enabled="true"][data-du-glass="true"] :is(
   .ntr-page,
   .personal-info,
   .settings-photo,
-  .site-login,
+  .du-login-card,
   .centered-message
 ) {
   backdrop-filter: blur(var(--du-glass-blur)) saturate(1.15);
@@ -379,14 +379,16 @@ html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"
   .sfee-summary,
   .sfee-tile,
   .sfee-requisites,
-  .er-card,
+  .er-section,
+  .du-er-sem-card,
+  .du-er-detail-card,
   .er-need-section,
   .du-er-accordion,
   .ack-stats,
   .ntr-page,
   .personal-info,
   .settings-photo,
-  .site-login,
+  .du-login-card,
   .centered-message
 ) {
   box-shadow: var(--du-card-glow) !important;

@@ -591,7 +591,23 @@
       return Boolean(el.querySelector('h1, h2, .sfee-head__title, .inp-view__title, .schedule-header, .er-header, .ntr-page__title'));
     });
 
-    if (hasNativeHeading) injected.remove();
+    if (hasNativeHeading) {
+      injected.remove();
+      return;
+    }
+
+    // Hide any lower native h1-h4 whose exact text duplicates our top .du-page-title (e.g. "Мій договір")
+    const headTitle = (injected.querySelector('.du-page-title')?.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (headTitle) {
+      content.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
+        if (h.closest('.du-page-head')) return;
+        const t = (h.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (t && t === headTitle) {
+          h.hidden = true;
+          h.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
   };
 
   // =========================================================================
@@ -842,7 +858,7 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (!isEnabled()) return;
+    if (!isEnabled() || !e.key) return;
     const sc = P?.read?.()?.uiPrefs?.searchShortcut || 'ctrl+k';
     if (sc === 'off') return;
 
@@ -1419,10 +1435,29 @@
       if (!el.textContent.trim()) el.textContent = 'Не заплановано';
     });
 
+    // Tag any light/white host metadata strips and sign banner inside .inp-student
+    wrap.querySelectorAll('div, section, dl').forEach((el) => {
+      if (el.closest('.du-gpa-bar, .du-plan-tools, .inp-table-wrap')) return;
+      const bg = getComputedStyle(el).backgroundColor;
+      if (/^rgb\(\s*2[3-5]\d,\s*2[3-5]\d,\s*2[3-5]\d\s*\)$/.test(bg)) {
+        el.classList.add('du-inp-surface');
+      }
+      if (
+        el.querySelector('button') &&
+        /підписати|кеп|дія\.підпис/i.test(el.textContent || '') &&
+        !el.querySelector('.inp-table') &&
+        !el.parentElement?.closest('.du-inp-sign-bar') &&
+        el.children.length <= 4
+      ) {
+        el.classList.add('du-inp-sign-bar');
+      }
+    });
+
     const rows = [...wrap.querySelectorAll('.inp-table tbody tr:not(.inp-total-row)')];
     if (!rows.length) return;
 
     let weightedSum = 0;
+    let weighted5Sum = 0;
     let gradedCredits = 0;
     let unweightedSum = 0;
     let unweightedCount = 0;
@@ -1545,38 +1580,72 @@
 
       tr.dataset.duCtrl = isExam ? 'exam' : (isCredit ? 'credit' : 'other');
 
+      let ectsLetter = '';
       if (Number.isFinite(credits) && credits > 0) totalCredits += credits;
       if (Number.isFinite(score) && score > 0) {
         unweightedSum += score;
         unweightedCount += 1;
+        if (score >= 90) { ects.A += 1; ectsLetter = 'A'; }
+        else if (score >= 82) { ects.B += 1; ectsLetter = 'B'; }
+        else if (score >= 74) { ects.C += 1; ectsLetter = 'C'; }
+        else if (score >= 64) { ects.D += 1; ectsLetter = 'D'; }
+        else if (score >= 60) { ects.E += 1; ectsLetter = 'E'; }
+        else { ects.F += 1; ectsLetter = 'F'; }
+
         if (Number.isFinite(credits) && credits > 0) {
           weightedSum += score * credits;
           gradedCredits += credits;
+          const nat5 = score >= 90 ? 5 : (score >= 74 ? 4 : (score >= 60 ? 3 : 2));
+          weighted5Sum += nat5 * credits;
         }
-        if (score >= 90) ects.A += 1;
-        else if (score >= 82) ects.B += 1;
-        else if (score >= 74) ects.C += 1;
-        else if (score >= 64) ects.D += 1;
-        else if (score >= 60) ects.E += 1;
-        else ects.F += 1;
       }
+      if (ectsLetter) tr.dataset.duEcts = ectsLetter;
     });
 
     const hasWeighted = gradedCredits > 0;
     const hasAnyGrades = hasWeighted || unweightedCount > 0;
-    const gpa100 = hasWeighted ? (weightedSum / gradedCredits) : (unweightedCount ? (unweightedSum / unweightedCount) : 0);
-    const gpa5 = gpa100 >= 90 ? 5.0 : (gpa100 >= 74 ? 4.0 + (gpa100 - 74) / 16 : (gpa100 >= 60 ? 3.0 + (gpa100 - 60) / 14 : 0));
+    const simpleAvg = unweightedCount ? (unweightedSum / unweightedCount) : 0;
+    const gpa100 = hasWeighted ? (weightedSum / gradedCredits) : simpleAvg;
+    const gpa5 = hasWeighted
+      ? (weighted5Sum / gradedCredits)
+      : (hasAnyGrades ? (gpa100 >= 90 ? 5.0 : (gpa100 >= 74 ? 4.0 : (gpa100 >= 60 ? 3.0 : 2.0))) : 0);
+
+    const fmtCr = (n) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
+    const ectsParts = [
+      ['A', ects.A], ['B', ects.B], ['C', ects.C], ['D', ects.D], ['E', ects.E], ['F', ects.F]
+    ].filter(([, count]) => count > 0).map(([k, count]) => `${k}: ${count}`);
 
     const gpaBar = document.createElement('div');
-    gpaBar.className = 'du-gpa-bar';
+    gpaBar.className = 'du-gpa-bar du-gpa-bar--4';
     const statCards = [
-      { label: hasWeighted ? 'Зважений середній бал' : 'Середній бал', value: hasAnyGrades ? gpa100.toFixed(1) : '-', meta: `Еквівалент 5-б: ${hasAnyGrades ? gpa5.toFixed(2) : '-'}` },
-      { label: 'Оцінені кредити ECTS', value: gradedCredits.toFixed(1), meta: `Усього в плані: ${totalCredits.toFixed(1)}` },
-      { label: 'Складено / Борги', value: `${passedCount} / ${failedCount}`, meta: `A:${ects.A} B:${ects.B} C:${ects.C} D:${ects.D} E:${ects.E}` }
+      {
+        label: hasWeighted ? 'Середній бал (за ECTS)' : 'Середній бал',
+        value: hasAnyGrades ? `${gpa100.toFixed(2)} / 100` : '-',
+        meta: `Простий середній: ${hasAnyGrades ? simpleAvg.toFixed(2) : '-'}`,
+        tone: 'accent'
+      },
+      {
+        label: 'GPA (5-бальна шкала)',
+        value: hasAnyGrades ? `${gpa5.toFixed(2)} / 5.00` : '-',
+        meta: `Оцінених дисциплін: ${unweightedCount}`,
+        tone: 'green'
+      },
+      {
+        label: 'Кредити ECTS',
+        value: `${fmtCr(gradedCredits)} / ${fmtCr(totalCredits)}`,
+        meta: 'Закрито з оцінкою / Усього в плані',
+        tone: 'ink'
+      },
+      {
+        label: 'Розподіл ECTS',
+        value: ectsParts.length ? ectsParts.join(' · ') : '-',
+        meta: `Всього предметів: ${subjectRows.length}`,
+        tone: 'ects'
+      }
     ];
     statCards.forEach((c) => {
       const card = document.createElement('div');
-      card.className = 'du-gpa-card';
+      card.className = `du-gpa-card du-gpa-card--${c.tone}`;
       card.innerHTML = '<span class="du-gpa-card__label"></span><strong class="du-gpa-card__value"></strong><span class="du-gpa-card__meta"></span>';
       card.children[0].textContent = c.label;
       card.children[1].textContent = c.value;
@@ -1591,11 +1660,11 @@
 
     const FILTERS = [
       { id: 'all', label: 'Усі' },
-      { id: 'pass', label: 'Складені' },
-      { id: 'fail', label: 'Не складені' },
-      { id: 'ungraded', label: 'Без оцінки' },
       { id: 'exam', label: 'Екзамени' },
-      { id: 'credit', label: 'Заліки' }
+      { id: 'credit', label: 'Заліки' },
+      { id: 'gradeA', label: 'Відмінно (A)' },
+      { id: 'gradeDE', label: 'Задовільно (D/E)' },
+      { id: 'ungraded', label: 'Без оцінки' }
     ];
 
     let activeFilter = 'all';
@@ -1604,18 +1673,32 @@
     const searchInp = document.createElement('input');
     searchInp.type = 'search';
     searchInp.className = 'du-plan-search';
-    searchInp.placeholder = 'Фільтр за назвою дисципліни...';
+    searchInp.placeholder = 'Пошук дисципліни в індивідуальному плані...';
+
+    const countEl = document.createElement('span');
+    countEl.className = 'du-plan-count';
+    countEl.textContent = `Показано: ${subjectRows.length}`;
 
     const applyFilters = () => {
+      let shown = 0;
       subjectRows.forEach((tr) => {
         const status = tr.getAttribute('data-du-row-status') || 'ungraded';
         const ctrl = tr.dataset.duCtrl || 'other';
+        const ectsCode = tr.dataset.duEcts || '';
         const text = (tr.textContent || '').toLowerCase();
 
-        const matchesPill = activeFilter === 'all' || activeFilter === status || activeFilter === ctrl;
+        const matchesPill =
+          activeFilter === 'all' ||
+          activeFilter === status ||
+          activeFilter === ctrl ||
+          (activeFilter === 'gradeA' && ectsCode === 'A') ||
+          (activeFilter === 'gradeDE' && (ectsCode === 'D' || ectsCode === 'E'));
         const matchesSearch = !searchTerm || text.includes(searchTerm);
-        tr.style.display = matchesPill && matchesSearch ? '' : 'none';
+        const visible = matchesPill && matchesSearch;
+        tr.style.display = visible ? '' : 'none';
+        if (visible) shown += 1;
       });
+      countEl.textContent = `Показано: ${shown}`;
     };
 
     FILTERS.forEach((f) => {
@@ -1637,9 +1720,13 @@
       applyFilters();
     });
 
-    tools.append(pillsWrap, searchInp);
+    tools.append(searchInp, pillsWrap, countEl);
 
-    const anchor = wrap.querySelector('.inp-view__header') || wrap.firstElementChild;
+    const anchor =
+      wrap.querySelector('.du-inp-surface') ||
+      wrap.querySelector('.du-inp-sign-bar') ||
+      wrap.querySelector('.inp-view__header') ||
+      wrap.firstElementChild;
     if (anchor) {
       anchor.insertAdjacentElement('afterend', tools);
       anchor.insertAdjacentElement('afterend', gpaBar);
@@ -1709,17 +1796,284 @@
 
   const enhanceElectivePage = () => {
     if (!/elective/i.test(window.location.pathname)) return;
+
+    // 1. Wrap long algorithm explanation in a collapsible accordion
     document.querySelectorAll('.er-explanation, .site-content .alert-info').forEach((box) => {
       if (box.closest('.du-er-accordion') || (box.textContent || '').trim().length < 200) return;
       const details = document.createElement('details');
       details.className = 'du-er-accordion';
       const sum = document.createElement('summary');
-      sum.textContent = 'Як працює алгоритм розподілу (натисніть, щоб розгорнути)';
+      sum.textContent = 'Як спрацювали пріоритети?';
       const body = document.createElement('div');
       body.className = 'du-er-accordion__body';
       box.parentNode.insertBefore(details, box);
       body.appendChild(box);
       details.append(sum, body);
+    });
+
+    // 2. Group unboxed semester headings and detailed breakdown into clean rounded cards
+    const allSemHeads = Array.from(document.querySelectorAll('.site-content h2, .site-content h3, .site-content h4, .site-content div, .site-content p')).filter((el) => {
+      if (el.children.length > 1) return false;
+      const t = (el.textContent || '').trim();
+      return /^Семестр\s+\d/i.test(t) && t.length < 90;
+    });
+
+    // 2a. Wrap detailed breakdown ("Семестр N - детальний розбір") into one rounded .du-er-detail-card
+    const detailHeads = allSemHeads.filter((el) => /детальн/i.test(el.textContent || '') && !el.closest('.du-er-detail-card'));
+    if (detailHeads.length) {
+      const firstDetail = detailHeads[0];
+      const detailParent = firstDetail.parentNode;
+      if (detailParent && !detailParent.classList.contains('du-er-detail-card')) {
+        const detailCard = document.createElement('section');
+        detailCard.className = 'du-er-detail-card';
+        detailParent.insertBefore(detailCard, firstDetail);
+        let cur = firstDetail;
+        while (cur) {
+          const next = cur.nextElementSibling;
+          if (cur !== firstDetail && cur.matches('.er-status-section, .er-submitted, .er-need-section, details.du-er-accordion')) {
+            break;
+          }
+          if (cur !== firstDetail && /Запис успішно завершено|Дякуємо! Ваш вибір/i.test(cur.textContent || '') && !cur.querySelector('.er-card')) {
+            break;
+          }
+          detailCard.appendChild(cur);
+          cur = next;
+        }
+      }
+    }
+
+    // 2b. Wrap top summary semesters if they aren't already inside .er-section or .du-er-sem-card
+    const summaryHeads = allSemHeads.filter((el) => !/детальн/i.test(el.textContent || '') && !el.closest('.er-section, .du-er-sem-card, .du-er-detail-card'));
+    if (summaryHeads.length) {
+      summaryHeads.forEach((head) => {
+        if (head.closest('.er-section, .du-er-sem-card')) return;
+        const card = document.createElement('section');
+        card.className = 'du-er-sem-card';
+        head.parentNode.insertBefore(card, head);
+        let cur = head;
+        while (cur) {
+          const next = cur.nextElementSibling;
+          card.appendChild(cur);
+          if (!next || summaryHeads.includes(next) || next.matches('details.du-er-accordion, .er-explanation, .er-status-section, .er-submitted, .du-er-detail-card, .alert, h2')) {
+            break;
+          }
+          cur = next;
+        }
+      });
+    }
+
+    // 2c. Mark confirmation banners ("Дякуємо! Ваш вибір збережено" / "Запис успішно завершено") for guaranteed high-contrast text
+    document.querySelectorAll('.er-submitted, .er-status-section').forEach((el) => {
+      if (el.querySelector('.er-card') || el.parentElement?.closest('.du-er-confirm-banner, .er-submitted, .er-status-section')) return;
+      el.classList.add('du-er-confirm-banner');
+    });
+
+    // 3. Restructure each .er-card into clean left (title + status pill) and right (label + square priority badge)
+    document.querySelectorAll('.er-card').forEach((card) => {
+      if (card.dataset.duErEnhanced === 'true') return;
+      card.dataset.duErEnhanced = 'true';
+
+      const fullText = (card.textContent || '').replace(/\s+/g, ' ').trim();
+      const cls = card.className || '';
+      let status = 'summary';
+      if (/Призначено/i.test(fullText) || /\b(assigned|success|selected)\b/i.test(cls)) {
+        status = 'assigned';
+      } else if (/місткост|відхилено|недостатн/i.test(fullText) || /\b(full|danger|error|rejected)\b/i.test(cls)) {
+        status = 'full';
+      } else if (/Вичерпано норму|норму вибору|ліміт/i.test(fullText) || /\b(quota|limit|skipped|muted)\b/i.test(cls)) {
+        status = 'quota';
+      }
+      card.dataset.duErStatus = status;
+
+      // Find deepest leaf nodes for priority number, priority label, and status text
+      const leaves = Array.from(card.querySelectorAll('*')).filter((el) => el.children.length === 0 && (el.textContent || '').trim().length > 0);
+      let prioNumEl = null;
+      let prioLabelEl = null;
+      let statusEl = null;
+
+      for (const el of leaves) {
+        const t = (el.textContent || '').trim();
+        if (!prioNumEl && /^\d{1,2}$/.test(t)) {
+          prioNumEl = el;
+        } else if (!prioLabelEl && /пріоритет/i.test(t) && t.length < 24) {
+          prioLabelEl = el;
+        } else if (!statusEl && /^(Призначено|Досягнуто максимальної місткості|Вичерпано норму вибору|Не призначено|Відхилено)/i.test(t)) {
+          statusEl = el;
+        }
+      }
+
+      if (!prioNumEl && !statusEl) return;
+
+      const left = document.createElement('div');
+      left.className = 'du-er-left';
+      const right = document.createElement('div');
+      right.className = 'du-er-right';
+
+      if (prioLabelEl) {
+        prioLabelEl.classList.add('du-er-prio-label');
+        prioLabelEl.textContent = 'Пріоритет';
+        right.appendChild(prioLabelEl);
+      } else if (prioNumEl) {
+        const lbl = document.createElement('span');
+        lbl.className = 'du-er-prio-label';
+        lbl.textContent = 'Пріоритет';
+        right.appendChild(lbl);
+      }
+
+      if (prioNumEl) {
+        prioNumEl.classList.add('du-er-prio-num');
+        right.appendChild(prioNumEl);
+      }
+
+      if (statusEl) {
+        statusEl.classList.add('du-er-status-pill');
+      }
+
+      // Move all remaining non-empty children (discipline title etc.) into left
+      Array.from(card.childNodes).forEach((node) => {
+        if (node === left || node === right) return;
+        if (node.nodeType === 1) {
+          // Prune empty wrappers left behind after extracting priority/status
+          if (!(node.textContent || '').trim() && !node.querySelector('svg, img, i')) {
+            node.remove();
+            return;
+          }
+          if (node !== statusEl) left.appendChild(node);
+        } else if (node.nodeType === 3 && (node.textContent || '').trim()) {
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'er-disc-name';
+          titleSpan.textContent = node.textContent.trim();
+          left.appendChild(titleSpan);
+          node.remove();
+        }
+      });
+
+      if (statusEl) {
+        left.appendChild(statusEl);
+      }
+
+      card.append(left, right);
+    });
+  };
+
+  const enhancePollPage = () => {
+    const content = document.querySelector('.site-content');
+    const isPoll = /poll|survey/i.test(window.location.pathname) ||
+      Boolean(content && /Опитування є анонімним/i.test(content.textContent || ''));
+
+    if (!isPoll || !content) {
+      if (document.documentElement.getAttribute('data-du-page') === 'poll') {
+        document.documentElement.removeAttribute('data-du-page');
+      }
+      return;
+    }
+
+    document.documentElement.setAttribute('data-du-page', 'poll');
+
+    // 1. Hide redundant native banner title when .du-page-head already displays the exact survey title
+    const duHead = content.querySelector('.du-page-head');
+    if (duHead) {
+      const duTitleText = (duHead.querySelector('.du-page-title')?.textContent || '').replace(/\s+/g, ' ').trim();
+      const shortTitle = duTitleText.includes('|') ? duTitleText.split('|').slice(1).join('|').trim() : duTitleText;
+      content.querySelectorAll('h1, h2, h3, h4, header, section, div, p, span').forEach((el) => {
+        if (el.closest('.du-page-head') || el.querySelector('table, form, input, textarea, .du-page-head')) return;
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!t || t.length > 220) return;
+        if (/^Опитування\s+щодо/i.test(t) || (shortTitle.length > 15 && t === shortTitle)) {
+          let target = el;
+          while (
+            target.parentElement &&
+            target.parentElement !== content &&
+            !target.parentElement.querySelector('table, form, input, textarea, .du-page-head, .du-poll-info') &&
+            (target.parentElement.textContent || '').replace(/\s+/g, ' ').trim() === t
+          ) {
+            target = target.parentElement;
+          }
+          target.classList.add('du-poll-dup-head');
+          target.hidden = true;
+          target.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
+    // 2. Mark anonymous info notice so it renders as a clean info bar
+    content.querySelectorAll('div, p, .alert').forEach((el) => {
+      if (el.querySelector('table, form, input, textarea')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/Опитування є анонімним/i.test(t) && t.length < 220) {
+        if (!el.parentElement?.closest('.du-poll-info')) {
+          el.classList.add('du-poll-info');
+        }
+      }
+    });
+
+    // 3. Mark Roman-numeral section rows (I. Зміст..., II. Якість..., etc.)
+    content.querySelectorAll('tr, div').forEach((row) => {
+      if (row.tagName === 'TR') {
+        const cells = row.querySelectorAll('th, td');
+        if (cells.length === 1 && /^[IVX]+\.\s+/i.test((row.textContent || '').trim())) {
+          row.classList.add('du-poll-sec-row');
+        }
+      } else if (row.children.length === 0 && /^[IVX]+\.\s+/i.test((row.textContent || '').trim()) && (row.textContent || '').trim().length < 120) {
+        row.classList.add('du-poll-sec-row');
+      }
+    });
+
+    // 4. Mark sticky/bottom progress & submit footer ("Відповідей ... Завершити")
+    content.querySelectorAll('div, footer, section').forEach((el) => {
+      if (el.querySelector('table, textarea')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/Відповідей\s+\d+/i.test(t) && t.length < 400) {
+        if (!el.parentElement?.closest('.du-poll-footer')) {
+          el.classList.add('du-poll-footer');
+        }
+      }
+    });
+
+    // 5. Sync selected radio/checkbox cells (single element only to avoid double borders)
+    const syncPollSelections = () => {
+      content.querySelectorAll('.du-poll-selected').forEach((el) => el.classList.remove('du-poll-selected'));
+      content.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach((inp) => {
+        const target = inp.closest('td, th') || inp.closest('label') || inp.parentElement;
+        if (target && target !== content) target.classList.add('du-poll-selected');
+      });
+    };
+
+    syncPollSelections();
+    if (!content.dataset.duPollBound) {
+      content.dataset.duPollBound = 'true';
+      content.addEventListener('change', syncPollSelections, true);
+      content.addEventListener('click', () => requestAnimationFrame(syncPollSelections), true);
+    }
+
+    // 6. On poll list cards, move "Період: DD.MM.YYYY - DD.MM.YYYY" right before the "Відкрито" status badge
+    Array.from(content.querySelectorAll('div, p, span')).forEach((periodEl) => {
+      if (periodEl.classList.contains('du-poll-period-pill') || periodEl.querySelector('a, button, table')) return;
+      const pt = (periodEl.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!/^Період:\s*\d{2}\.\d{2}\.\d{4}/i.test(pt) || pt.length >= 60 || periodEl.children.length > 2) return;
+
+      // Walk up to the innermost card container that holds this poll's status badge ("Відкрито" / "Завершено" / "Закрито")
+      let card = periodEl.parentElement;
+      let statusEl = null;
+      while (card && card !== content) {
+        const badges = Array.from(card.querySelectorAll('span, div, a, button')).filter((el) => {
+          if (el.contains(periodEl) || periodEl.contains(el) || el.children.length > 1) return false;
+          const st = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          return /^(Відкрито|Завершено|Закрито|Очікується)$/i.test(st);
+        });
+        if (badges.length === 1) {
+          statusEl = badges[0];
+          break;
+        }
+        card = card.parentElement;
+      }
+
+      if (!statusEl || !statusEl.parentElement) return;
+      periodEl.classList.add('du-poll-period-pill');
+      const rightGroup = document.createElement('div');
+      rightGroup.className = 'du-poll-head-right';
+      statusEl.parentElement.insertBefore(rightGroup, statusEl);
+      rightGroup.append(periodEl, statusEl);
     });
   };
 
@@ -1742,7 +2096,7 @@
     logo.innerHTML = brand.monogram || '';
     const txt = document.createElement('div');
     txt.className = 'du-login-brand__text';
-    txt.innerHTML = '<span class="du-login-brand__name"></span><span class="du-login-brand__sub">Кабінет здобувача</span>';
+    txt.innerHTML = '<span class="du-login-brand__name"></span>';
     txt.firstChild.textContent = brand.name;
     brandEl.append(logo, txt);
 
@@ -1763,26 +2117,35 @@
     });
 
     head.append(brandEl, themeBtn);
-    login.prepend(head);
 
-    login.querySelectorAll('input[type="password"]').forEach((inp) => {
-      if (inp.closest('.du-pass-wrap')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'du-pass-wrap';
-      inp.parentNode.insertBefore(wrap, inp);
-      wrap.appendChild(inp);
+    const form = login.querySelector('form');
+    if (form && form.parentElement) {
+      const formWrap = form.parentElement;
+      formWrap.classList.add('du-login-form-col');
 
-      const eyeBtn = document.createElement('button');
-      eyeBtn.type = 'button';
-      eyeBtn.className = 'password-toggle';
-      eyeBtn.setAttribute('aria-label', 'Показати або приховати пароль');
-      eyeBtn.innerHTML = uiIcon('eye');
-      eyeBtn.addEventListener('click', () => {
-        const visible = inp.type === 'text';
-        inp.type = visible ? 'password' : 'text';
-        eyeBtn.innerHTML = visible ? uiIcon('eye') : uiIcon('eyeOff');
+      const card = document.createElement('div');
+      card.className = 'du-login-card';
+      formWrap.insertBefore(card, form);
+      card.append(head, form);
+
+      // Hide any redundant native "Кабінет Здобувача" heading outside .du-login-card
+      login.querySelectorAll('h1, h2, h3, h4, p, div, span').forEach((el) => {
+        if (el.closest('.du-login-card') || el.querySelector('form, img, svg, .du-login-card')) return;
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^кабінет\s+здобувача$/i.test(t)) {
+          el.hidden = true;
+          el.style.setProperty('display', 'none', 'important');
+        }
       });
-      wrap.appendChild(eyeBtn);
+    } else {
+      login.prepend(head);
+    }
+
+    // Keep the colorful Digital University illustration intact (never invert it!)
+    login.querySelectorAll('img, svg').forEach((el) => {
+      if (!el.closest('.du-login-card')) {
+        el.classList.add('du-login-art');
+      }
     });
   };
 
@@ -1842,6 +2205,7 @@
     enhanceIndividualPlanPage();
     enhanceFeePage();
     enhanceElectivePage();
+    enhancePollPage();
     enhanceLoginPage();
     enhanceChangePasswordPage();
   };
@@ -1873,6 +2237,9 @@
 
   const refreshAfterSoftNavigation = () => {
     if (!isEnabled()) return;
+    scheduleObserver?.disconnect();
+    sessionObserver?.disconnect();
+    feeObserver?.disconnect();
     scheduleObserver = null;
     sessionObserver = null;
     feeObserver = null;
