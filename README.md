@@ -47,7 +47,7 @@
 | **Chrome / Brave / Opera / Vivaldi** | [Chrome Web Store](https://chromewebstore.google.com/detail/kpoglekmlkpmibfnedilkpmlhnigdnfk) | Опубліковано (v1.3.3) - доступно для встановлення |
 | **Firefox / Zen / Floorp** | [Firefox Add-ons (AMO)](https://addons.mozilla.org/uk/firefox/addon/digital-university-studio/) | На перевірці, стане доступним після схвалення Mozilla |
 | **Firefox (пряме встановлення)** | [GitHub Releases (`du-studio-firefox-v*.xpi`)](https://github.com/sashaustro/digital-university-custom-themes/releases/latest) | Підписаний `.xpi` з автооновленням із GitHub - працює вже зараз |
-| **Microsoft Edge** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/egohammakekkjpfpnpgebgbgkohpmih) | Опубліковано (v1.3.3) - доступно для встановлення |
+| **Microsoft Edge** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/egohammakekkkjpfpnpgebgbgkohpmih) | Опубліковано (v1.3.3) - доступно для встановлення |
 | **Userscript (Tampermonkey / Violentmonkey) та Safari** | [GitHub Releases (`du-studio.user.js` / `du-studio-safari-v*.zip`)](https://github.com/sashaustro/digital-university-custom-themes/releases/latest) | Доступно вже зараз |
 
 ### Ручне встановлення з GitHub Releases
