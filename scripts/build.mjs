@@ -110,6 +110,10 @@ class SimpleZipWriter {
 const copyTarget = (destDir, transformManifest) => {
   fs.rmSync(destDir, { recursive: true, force: true });
   fs.cpSync(SRC, destDir, { recursive: true });
+  const licensePath = path.join(ROOT, 'LICENSE');
+  if (fs.existsSync(licensePath)) {
+    fs.copyFileSync(licensePath, path.join(destDir, 'LICENSE'));
+  }
   const next = structuredClone(baseManifest);
   transformManifest(next);
   fs.writeFileSync(path.join(destDir, 'manifest.json'), JSON.stringify(next, null, 2) + '\n', 'utf8');
@@ -230,6 +234,9 @@ const userscript = `// ==UserScript==
 // @version      ${VERSION}
 // @description  Студія тем (40+ пресетів, Canvas FX, 2K-шпалери) та інструменти студента для кабінетів українських університетів (ZTU, КАІ, НАУ).
 // @author       @sashaustro
+// @license      MIT
+// @copyright    2026 Шевчук Едуард Леонідович (@mallar2d) - original project (The Amazing Digital University); 2026 @sashaustro - Digital University Studio (fork, rewrite, and original additions)
+// @homepageURL  https://github.com/${REPO_SLUG}
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
 // @match        https://cabinet.kai.edu.ua/*
@@ -239,6 +246,15 @@ const userscript = `// ==UserScript==
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 Шевчук Едуард Леонідович (@mallar2d) - original project (The Amazing Digital University)
+ * Copyright (c) 2026 @sashaustro - Digital University Studio (fork, rewrite, and original additions)
+ *
+ * Original project: https://github.com/mallardask-ops/The-Amazing-Digital-University
+ * Full license text: https://github.com/${REPO_SLUG}/blob/main/LICENSE
+ */
 
 (() => {
   'use strict';

@@ -160,13 +160,17 @@ const walk = (dir, exts, out = []) => {
 
 // CERT-05: UI typography hygiene (0 em dash) and 100% clean-room namespace (0 legacy --ztu-*)
 {
-  const files = [...walk(EXT, /\.(js|css|html|json)$/i), path.join(ROOT, 'README.md')].filter((f) => fs.existsSync(f));
+  const extFiles = walk(EXT, /\.(js|css|html|json)$/i);
+  const files = [...extFiles, path.join(ROOT, 'README.md')].filter((f) => fs.existsSync(f));
   const emDashHits = [];
   const legacyHits = [];
   for (const file of files) {
     const txt = fs.readFileSync(file, 'utf8');
     if (txt.includes('\u2014')) emDashHits.push(path.relative(ROOT, file));
-    if (/--ztu-|__ZTU_|data-ztu-|mallardask-ops/i.test(txt)) legacyHits.push(path.relative(ROOT, file));
+  }
+  for (const file of extFiles) {
+    const txt = fs.readFileSync(file, 'utf8');
+    if (/--ztu-|__ZTU_|data-ztu-/i.test(txt)) legacyHits.push(path.relative(ROOT, file));
   }
   const errs = [];
   if (emDashHits.length) errs.push(`em dash found in: ${emDashHits.join(', ')}`);

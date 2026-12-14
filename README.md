@@ -93,6 +93,18 @@ npm run verify    # Повна перевірка + збірка
 
 Після додавання секретів підпис запускається автоматично на кожен тег/реліз `v*` або вручну через **Actions -> Sign & Publish Firefox XPI (Unlisted AMO) -> Run workflow** (можна вказати існуючий тег, наприклад `v1.3.3`).
 
+## Авторство та походження
+
+**Digital University Studio** (автор: `@sashaustro`) починався як форк проєкту [The Amazing Digital University](https://github.com/mallardask-ops/The-Amazing-Digital-University) (автор: Шевчук Едуард Леонідович, `@mallar2d`, ліцензія MIT), після чого кодову базу було суттєво переписано та розширено.
+
+Оригінальний внесок `@sashaustro` у **Digital University Studio** (окремо від оригінального проєкту):
+
+- **Студія тем:** 40+ власних пресетів із живим конструктором кольорів та автоматичною перевіркою контрасту WCAG AA (>= 4.5:1).
+- **Canvas FX та шпалери:** 10 оптимізованих фонових ефектів (`visibilitychange`, DPR <= 1.5, `prefers-reduced-motion`) і підтримка власних 2K-шпалер.
+- **Локальні шрифти:** вбудовані OFL-шрифти без зовнішніх запитів до CDN чи Google Fonts.
+- **Мульти-ЗВО архітектура:** розширена підтримка `cabinet.ztu.edu.ua`, `newcabinet.ztu.edu.ua`, `cabinet.kai.edu.ua`, `cabinet.nau.edu.ua`.
+- **Графіка, збірка та якість:** власні SVG-іконки, крос-браузерна збірка (Chromium, Firefox із підписом AMO, Safari, Userscript) та система автоматичної сертифікації якості (`scripts/certify.mjs`).
+
 ## Зворотний зв’язок
 
 - Баг-репорти та пропозиції: [GitHub Issues](https://github.com/sashaustro/digital-university-custom-themes/issues)
@@ -100,4 +112,4 @@ npm run verify    # Повна перевірка + збірка
 
 ## Ліцензія
 
-Код поширюється за ліцензією [MIT](LICENSE).
+Код поширюється за ліцензією [MIT](LICENSE) зі збереженням оригінального повідомлення про авторські права проєкту [The Amazing Digital University](https://github.com/mallardask-ops/The-Amazing-Digital-University) (`@mallar2d`) та авторських прав `@sashaustro` на форк, переписаний код і нові модулі.
