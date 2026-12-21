@@ -83,6 +83,7 @@
     clock: makeSvg('<circle cx="12" cy="12" r="8.2"/><polyline points="12 7.8 12 12 15.2 13.8"/>', 16),
     sparkles: makeSvg('<polygon points="12 3.5 13.8 9.2 19.5 11 13.8 12.8 12 18.5 10.2 12.8 4.5 11 10.2 9.2 12 3.5"/>', 16),
     calculator: makeSvg('<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><circle cx="8.5" cy="11.5" r="0.8"/><circle cx="12" cy="11.5" r="0.8"/><circle cx="15.5" cy="11.5" r="0.8"/><circle cx="8.5" cy="15.5" r="0.8"/><circle cx="12" cy="15.5" r="0.8"/><line x1="15.5" y1="15" x2="15.5" y2="18.5"/>', 16),
+    shieldPlus: makeSvg('<path d="M12 3L5 6v5.5c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6l-7-3z"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/>', 18),
     fallback: makeSvg('<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><line x1="9" y1="12" x2="15" y2="12"/>', 18)
   };
 
@@ -103,10 +104,15 @@
       const url = new URL(href, 'https://localhost');
       const clean = url.pathname.replace(/\/+$/, '');
       const resolved = ROUTE_ALIASES[clean] || clean;
-      return ROUTE_ICONS[resolved] || UI_ICONS.fallback;
+      if (ROUTE_ICONS[resolved]) return ROUTE_ICONS[resolved];
+      if (/reserv|rezerv|military/i.test(resolved)) return UI_ICONS.shieldPlus;
+      return UI_ICONS.fallback;
     } catch {
       const clean = String(href).split('?')[0].replace(/\/+$/, '');
-      return ROUTE_ICONS[ROUTE_ALIASES[clean] || clean] || UI_ICONS.fallback;
+      const resolved = ROUTE_ALIASES[clean] || clean;
+      if (ROUTE_ICONS[resolved]) return ROUTE_ICONS[resolved];
+      if (/reserv|rezerv|military/i.test(resolved)) return UI_ICONS.shieldPlus;
+      return UI_ICONS.fallback;
     }
   };
 

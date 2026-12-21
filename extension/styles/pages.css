@@ -2646,6 +2646,217 @@ html[data-du-enabled="true"][data-du-page="poll"] .du-poll-footer :is(button, .b
   border-color: var(--du-blue-hover) !important;
 }
 
+/* ==========================================================================
+   6c. Reserve+ Page (Резерв+) - Full Theme Adaptation
+   ========================================================================== */
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status {
+  margin: 0 0 16px !important;
+  padding: 14px 18px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--du-blue) 38%, var(--du-border)) !important;
+  border-left: 4px solid var(--du-blue) !important;
+  background: color-mix(in srgb, var(--du-blue) 12%, var(--du-surface)) !important;
+  background-image: none !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-card-glow, none) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status.du-reserve-status--ok {
+  border-color: color-mix(in srgb, var(--du-green) 40%, var(--du-border)) !important;
+  border-left-color: var(--du-green) !important;
+  background: color-mix(in srgb, var(--du-green) 13%, var(--du-surface)) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status.du-reserve-status--err {
+  border-color: color-mix(in srgb, var(--du-red) 42%, var(--du-border)) !important;
+  border-left-color: var(--du-red) !important;
+  background: color-mix(in srgb, var(--du-red) 14%, var(--du-surface)) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status.du-reserve-status--warn {
+  border-color: var(--du-orange-border) !important;
+  border-left-color: var(--du-orange) !important;
+  background: color-mix(in srgb, var(--du-orange) 13%, var(--du-surface)) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status :is(div, p, span, strong, b, h2, h3, h4, small) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status--ok :is(strong, b, h2, h3, h4) {
+  color: var(--du-green-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status--err :is(strong, b, h2, h3, h4) {
+  color: var(--du-red-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status--warn :is(strong, b, h2, h3, h4) {
+  color: var(--du-orange-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-status :is(small, .text-muted, .text-secondary) {
+  color: var(--du-ink-secondary) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card {
+  background: var(--du-surface) !important;
+  background-image: none !important;
+  border: var(--du-border-w) solid var(--du-border) !important;
+  border-radius: var(--du-radius-panel) !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-card-glow, none) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(div, section, header, footer, dl, dt, dd, ul, li, p, span):not(.du-reserve-badge):not(.btn):not(.du-reserve-pdf-btn):not([class*="drop"]):not([class*="upload"]):not([class*="file"]) {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: var(--du-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(div, p, span, h1, h2, h3, h4, h5, h6, strong, b, label, dd, td):not(.du-reserve-badge):not(.btn):not(.du-reserve-pdf-btn) {
+  color: var(--du-ink) !important;
+  opacity: 1 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card label {
+  color: var(--du-ink) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(small, dt, .text-muted, .text-secondary, .form-text, .help-block, [class*="hint"], [class*="note"], [class*="muted"]) {
+  color: var(--du-ink-secondary) !important;
+  opacity: 1 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card input[type="file"],
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is([class*="dropzone"], [class*="file-drop"], [class*="file-box"], [class*="upload-box"], [class*="file-input"]) {
+  background: var(--du-surface-subtle) !important;
+  border: 1px dashed var(--du-border-control) !important;
+  border-radius: var(--du-radius-control) !important;
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card input[type="file"]::file-selector-button {
+  background: var(--du-surface-hover) !important;
+  border: 1px solid var(--du-border-control) !important;
+  border-radius: var(--du-radius-tag) !important;
+  color: var(--du-ink) !important;
+  padding: 5px 12px !important;
+  margin-right: 10px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card input[type="file"]::file-selector-button:hover {
+  background: var(--du-blue-soft) !important;
+  border-color: var(--du-blue) !important;
+  color: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  background: transparent !important;
+  color: var(--du-ink) !important;
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table thead :is(th, td) {
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink-secondary) !important;
+  border-color: var(--du-border) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table tbody :is(th, td) {
+  background: transparent !important;
+  border-color: var(--du-border) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table tbody th {
+  color: var(--du-ink-secondary) !important;
+  font-weight: 600 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table tbody td {
+  color: var(--du-ink) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card table tbody tr:hover :is(th, td) {
+  background: var(--du-surface-hover) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(button[type="submit"], input[type="submit"], .btn-primary, .btn-success) {
+  background: var(--du-blue-deep) !important;
+  border: 1px solid var(--du-blue-deep) !important;
+  border-radius: var(--du-radius-control) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(button[type="submit"], input[type="submit"], .btn-primary, .btn-success):hover {
+  background: var(--du-blue-hover) !important;
+  border-color: var(--du-blue-hover) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(a.btn, a.du-reserve-pdf-btn, button.du-reserve-pdf-btn, button:not([type="submit"])):not(.btn-primary):not(.btn-success) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--du-blue-soft) !important;
+  border: 1px solid var(--du-blue-ring) !important;
+  border-radius: var(--du-radius-control) !important;
+  color: var(--du-blue) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card :is(a.btn, a.du-reserve-pdf-btn, button.du-reserve-pdf-btn, button:not([type="submit"])):not(.btn-primary):not(.btn-success):hover {
+  background: var(--du-blue-deep) !important;
+  border-color: var(--du-blue-deep) !important;
+  color: var(--du-on-accent, #FFFFFF) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-card a:not(.btn):not(.du-reserve-pdf-btn) {
+  color: var(--du-blue) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  font-size: var(--du-text-2xs) !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-badge--ok {
+  background: var(--du-green-soft) !important;
+  color: var(--du-green-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--du-green) 42%, transparent) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-badge--err {
+  background: var(--du-red-soft) !important;
+  color: var(--du-red-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--du-red) 42%, transparent) !important;
+}
+
+html[data-du-enabled="true"][data-du-page="reserve"] .du-reserve-badge--warn {
+  background: var(--du-orange-soft) !important;
+  color: var(--du-orange-ink) !important;
+  border: 1px solid var(--du-orange-border) !important;
+}
+
 /* Poll list card: period pill right next to the "Відкрито" status badge on the right */
 html[data-du-enabled="true"] .du-poll-head-right {
   display: inline-flex !important;

@@ -344,6 +344,8 @@ html[data-du-enabled="true"] :is(main.flex-shrink-0, .site-index, .site-index .s
 html[data-du-enabled="true"][data-du-glass="true"] :is(
   .du-topbar,
   .du-session-notice,
+  .du-reserve-status,
+  .du-reserve-card,
   .du-gpa-bar,
   .du-plan-tools,
   .point-item,
@@ -374,6 +376,8 @@ html[data-du-enabled="true"]:is([data-du-glow="subtle"], [data-du-glow="vibrant"
   #schedule .schedule-wrapper,
   #schedule .pair-card,
   .du-session-notice,
+  .du-reserve-status,
+  .du-reserve-card,
   .du-gpa-bar,
   .du-plan-tools,
   .point-item,

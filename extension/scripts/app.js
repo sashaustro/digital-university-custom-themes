@@ -316,7 +316,10 @@
 
         const iconSlot = link.querySelector('.menu-icon') || document.createElement('span');
         iconSlot.className = 'menu-icon';
-        iconSlot.innerHTML = routeIcon(link.getAttribute('href') || link.href);
+        const resolvedIcon = routeIcon(link.getAttribute('href') || link.href);
+        iconSlot.innerHTML = /резерв/i.test(labelText) && resolvedIcon === uiIcon('fallback')
+          ? (uiIcon('shieldPlus') || resolvedIcon)
+          : resolvedIcon;
         if (!iconSlot.parentElement) link.prepend(iconSlot);
 
         link.addEventListener('click', () => setDrawerOpen(false));
@@ -2257,6 +2260,84 @@
     }
   };
 
+  const enhanceReservePage = () => {
+    const content = document.querySelector('.site-content');
+    const headingText = (content?.querySelector('h1, .du-page-head .du-page-title')?.textContent || '').trim();
+    const bodyText = (content?.textContent || '').slice(0, 1800);
+    const isReserve =
+      /reserv|rezerv|military/i.test(window.location.pathname) ||
+      /резерв\+/i.test(headingText) ||
+      /PDF із застосунку «Резерв\+»|Усі подані версії/i.test(bodyText);
+
+    if (!isReserve) {
+      if (document.documentElement.getAttribute('data-du-page') === 'reserve') {
+        document.documentElement.removeAttribute('data-du-page');
+      }
+      return;
+    }
+
+    document.documentElement.setAttribute('data-du-page', 'reserve');
+    if (!content) return;
+
+    // Clear stale markers on re-run
+    content.querySelectorAll('.du-reserve-card, .du-reserve-status, .du-reserve-pdf-btn').forEach((el) => {
+      el.classList.remove('du-reserve-card', 'du-reserve-status', 'du-reserve-status--ok', 'du-reserve-status--err', 'du-reserve-status--warn', 'du-reserve-status--info', 'du-reserve-pdf-btn');
+    });
+
+    const isShellOrMeta = (el) =>
+      el.matches('.du-topbar, .du-page-head, .alert, [role="alert"], script, style, link, h1');
+
+    // Unwrap outer page wrapper(s) so we style each individual card instead of the whole page
+    let root = content;
+    for (let depth = 0; depth < 3; depth += 1) {
+      const directBlocks = [...root.children].filter((el) => !isShellOrMeta(el));
+      if (directBlocks.length === 1 && directBlocks[0].children.length >= 2 && !directBlocks[0].matches('form, table')) {
+        root = directBlocks[0];
+      } else {
+        break;
+      }
+    }
+
+    const statusRe = /(документ\s+(прийнято|відхилено|на\s+перевірці|не\s+подано|очікує)|розглянуто\s+\d|перевірено\s+\d)/i;
+    [...root.children].forEach((el) => {
+      if (isShellOrMeta(el)) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      if (statusRe.test(t) && t.length < 280 && !el.querySelector('table, form, input[type="file"]')) {
+        el.classList.add('du-reserve-status');
+        if (/відхил|помилк|простроч|недійсн/i.test(t)) el.classList.add('du-reserve-status--err');
+        else if (/перевірці|очіку|не\s+подано|відсутн/i.test(t)) el.classList.add('du-reserve-status--warn');
+        else if (/прийнято|підтвердж|актуальн/i.test(t)) el.classList.add('du-reserve-status--ok');
+        else el.classList.add('du-reserve-status--info');
+      } else {
+        el.classList.add('du-reserve-card');
+      }
+    });
+
+    // Mark "Переглянути PDF" button explicitly (host may use a plain <a> without .btn)
+    root.querySelectorAll('a, button').forEach((el) => {
+      if (el.closest('.du-topbar, .du-page-head')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^переглянути\s+pdf$/i.test(t)) {
+        el.classList.add('du-reserve-pdf-btn');
+      }
+    });
+
+    // Mark inline status pills ("Прийнято", "Відхилено", "На перевірці")
+    root.querySelectorAll('span, div, small').forEach((el) => {
+      if (el.children.length > 0 || el.closest('.du-topbar, .du-page-head, .alert, [role="alert"]')) return;
+      const t = (el.textContent || '').trim();
+      if (!t || t.length > 28) return;
+      if (/^(прийнято|підтверджено)$/i.test(t)) {
+        el.classList.add('du-reserve-badge', 'du-reserve-badge--ok');
+      } else if (/^(відхилено|помилка|недійсний)$/i.test(t)) {
+        el.classList.add('du-reserve-badge', 'du-reserve-badge--err');
+      } else if (/^(на\s+перевірці|очікує|нове|подано)$/i.test(t)) {
+        el.classList.add('du-reserve-badge', 'du-reserve-badge--warn');
+      }
+    });
+  };
+
   const enhancePages = () => {
     if (!isEnabled()) return;
     syncActiveSidebarLink();
@@ -2269,6 +2350,7 @@
     enhanceFeePage();
     enhanceElectivePage();
     enhancePollPage();
+    enhanceReservePage();
     enhanceLoginPage();
     enhanceChangePasswordPage();
   };
