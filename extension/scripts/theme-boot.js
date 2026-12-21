@@ -150,6 +150,8 @@
       root.removeAttribute('data-du-theme');
       root.removeAttribute('data-du-preset');
       root.removeAttribute('data-du-fx');
+      root.removeAttribute('data-du-fx-speed');
+      root.removeAttribute('data-du-fx-density');
       root.removeAttribute('data-du-glow');
       root.removeAttribute('data-du-glass');
       root.removeAttribute('data-du-has-bg');
@@ -174,6 +176,8 @@
     root.setAttribute('data-du-theme', config.mode);
     root.setAttribute('data-du-preset', config.isCustom ? 'custom' : config.presetId);
     root.setAttribute('data-du-fx', config.fx || 'none');
+    root.setAttribute('data-du-fx-speed', String(config.fxSpeed ?? 1));
+    root.setAttribute('data-du-fx-density', String(config.fxDensity ?? 100));
     root.setAttribute('data-du-glow', config.glow || 'none');
     root.setAttribute('data-du-glass', config.glass > 0 ? 'true' : 'false');
     root.setAttribute('data-du-has-bg', config.bgImage ? 'true' : 'false');

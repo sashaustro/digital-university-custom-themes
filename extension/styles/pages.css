@@ -1320,16 +1320,82 @@ html[data-du-enabled="true"] .session-block {
   padding-top: 0 !important;
 }
 
-html[data-du-enabled="true"] .session-block > :not(#pointsContainer):not(.du-gpa-bar):not(.du-session-filters):empty,
+html[data-du-enabled="true"] .session-block > :not(#pointsContainer):not(.du-gpa-bar):not(.du-session-filters):not(.du-session-notice):not(.alert):not([role="alert"]):empty,
 html[data-du-enabled="true"] .session-block > div:has(> .semester-button:only-child) {
   display: none !important;
 }
 
-html[data-du-enabled="true"] .session-block > :not(#pointsContainer):not(.du-gpa-bar):not(.du-session-filters) {
+html[data-du-enabled="true"] .session-block > :not(#pointsContainer):not(.du-gpa-bar):not(.du-session-filters):not(.du-session-notice):not(.alert):not([role="alert"]) {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice,
+html[data-du-enabled="true"] .session-block > .alert,
+html[data-du-enabled="true"] .session-block > [role="alert"] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 0 16px !important;
+  padding: 12px 16px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--du-blue) 36%, var(--du-border)) !important;
+  border-left: 4px solid var(--du-blue) !important;
+  background: color-mix(in srgb, var(--du-blue) 10%, var(--du-surface)) !important;
+  background-image: none !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-card-glow, none) !important;
+  font-size: var(--du-text-sm) !important;
+  line-height: 1.45 !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice :is(div, p, span, strong, b, small),
+html[data-du-enabled="true"] .session-block > .alert :is(div, p, span, strong, b, small),
+html[data-du-enabled="true"] .session-block > [role="alert"] :is(div, p, span, strong, b, small) {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--du-ink) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice :is(strong, b),
+html[data-du-enabled="true"] .session-block > .alert :is(strong, b),
+html[data-du-enabled="true"] .session-block > [role="alert"] :is(strong, b) {
+  color: var(--du-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice :is(i, svg),
+html[data-du-enabled="true"] .session-block > .alert :is(i, svg),
+html[data-du-enabled="true"] .session-block > [role="alert"] :is(i, svg) {
+  color: var(--du-blue) !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice svg:not([fill="none"]),
+html[data-du-enabled="true"] .du-session-notice svg [fill]:not([fill="none"]),
+html[data-du-enabled="true"] .session-block > .alert svg:not([fill="none"]),
+html[data-du-enabled="true"] .session-block > .alert svg [fill]:not([fill="none"]) {
+  fill: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice svg[stroke]:not([stroke="none"]),
+html[data-du-enabled="true"] .du-session-notice svg [stroke]:not([stroke="none"]),
+html[data-du-enabled="true"] .session-block > .alert svg[stroke]:not([stroke="none"]),
+html[data-du-enabled="true"] .session-block > .alert svg [stroke]:not([stroke="none"]) {
+  stroke: var(--du-blue) !important;
+}
+
+html[data-du-enabled="true"] .du-session-notice a:not(.btn) {
+  color: var(--du-blue) !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
 }
 
 html[data-du-enabled="true"] .semester-button {
@@ -1628,11 +1694,29 @@ html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item .agreed-block,
-html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .agreed-block {
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .agreed-block,
+html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item .du-session-actions,
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .du-session-actions {
   flex: 0 0 auto !important;
+  width: auto !important;
+  align-items: center !important;
+  gap: 8px !important;
   margin-top: 0 !important;
   padding: 0 !important;
   border-top: none !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action),
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: var(--du-text-xs) !important;
+  white-space: nowrap !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item[hidden],
@@ -1774,16 +1858,72 @@ html[data-du-enabled="true"] .point-item .is-selective {
   border: 1px solid var(--du-orange-border) !important;
 }
 
-html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block {
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block,
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-actions,
+html[data-du-enabled="true"] .point-item .du-session-actions {
   display: flex !important;
   flex-wrap: wrap !important;
-  align-items: center !important;
+  align-items: stretch !important;
   justify-content: flex-start !important;
   gap: 8px !important;
   width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
   border-top: none !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action),
+html[data-du-enabled="true"] .point-item .du-session-action {
+  flex: 1 1 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 7px 14px !important;
+  margin: 0 !important;
+  border-radius: var(--du-radius-control) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--agree,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-success {
+  background: color-mix(in srgb, var(--du-green) 16%, var(--du-surface-solid)) !important;
+  border: 1px solid color-mix(in srgb, var(--du-green) 62%, transparent) !important;
+  color: var(--du-green-ink) !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--agree:hover,
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--agree:focus-visible,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-success:hover,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-success:focus-visible {
+  background: color-mix(in srgb, var(--du-green) 26%, var(--du-surface-solid)) !important;
+  border-color: var(--du-green) !important;
+  color: var(--du-green-ink) !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--exam,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-danger {
+  background: color-mix(in srgb, var(--du-red) 16%, var(--du-surface-solid)) !important;
+  border: 1px solid color-mix(in srgb, var(--du-red) 62%, transparent) !important;
+  color: var(--du-red-ink) !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--exam:hover,
+html[data-du-enabled="true"] .session-block #pointsContainer .du-session-action--exam:focus-visible,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-danger:hover,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) .btn-danger:focus-visible {
+  background: color-mix(in srgb, var(--du-red) 26%, var(--du-surface-solid)) !important;
+  border-color: var(--du-red) !important;
+  color: var(--du-red-ink) !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer .agreed,

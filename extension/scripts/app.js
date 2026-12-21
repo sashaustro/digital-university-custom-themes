@@ -1178,8 +1178,53 @@
   // 6. Session Page (/student/session) - Semester Header, GPA & Tooltips
   // =========================================================================
 
+  const markSessionInfoBanners = () => {
+    if (!/\/student\/session(\/|$|-schedule)/i.test(window.location.pathname)) return;
+    const content = document.querySelector('.site-content');
+    if (!content) return;
+
+    const bannerRe = /(залік\w*\s+та\s+екзамен|екзамен\w*\s+(та|і)\s+залік|проходять\s+(очно|дистанційно|онлайн|змішано)|в\s+аудиторії)/i;
+    const isForbiddenContainer = (el) =>
+      !el ||
+      el === content ||
+      el.classList.contains('session-block') ||
+      el.classList.contains('du-page-head') ||
+      el.classList.contains('du-gpa-bar') ||
+      el.classList.contains('du-session-filters') ||
+      Boolean(el.querySelector('#pointsContainer, .point-item, .du-gpa-bar, .du-page-head, table, form'));
+
+    const candidates = [...content.querySelectorAll('.alert, [role="alert"], [class*="callout"], [class*="notice"], [class*="banner"], [class*="info"], div, p, section')];
+    for (const el of candidates) {
+      if (el.classList.contains('du-session-notice') || el.closest('.du-session-notice')) continue;
+      if (isForbiddenContainer(el)) continue;
+      if (el.closest('.du-page-head, .du-gpa-bar, .du-session-filters, #pointsContainer, .point-item, table, form')) continue;
+
+      const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!text || text.length > 420) continue;
+
+      const isExplicitSessionBanner =
+        el.matches('[class*="callout"], [class*="session-info"], [class*="exam-info"], [class*="info-banner"], [class*="session-notice"]') ||
+        Boolean(el.closest('.session-block') && el.matches('.alert, [role="alert"]'));
+      const matchesText = bannerRe.test(text);
+      if (!isExplicitSessionBanner && !matchesText) continue;
+
+      let target = el;
+      while (
+        target.parentElement &&
+        !isForbiddenContainer(target.parentElement) &&
+        (target.parentElement.textContent || '').replace(/\s+/g, ' ').trim() === text
+      ) {
+        target = target.parentElement;
+      }
+
+      if (target.closest('.du-session-notice')) continue;
+      target.classList.add('du-session-notice');
+    }
+  };
+
   let sessionObserver = null;
   const enhanceSessionPage = () => {
+    markSessionInfoBanners();
     const container = document.getElementById('pointsContainer');
     if (!container) return;
 
@@ -1238,6 +1283,7 @@
     }
 
     const syncPoints = () => {
+      markSessionInfoBanners();
       const children = [...container.children];
       const hasItems = children.some((el) => !el.classList.contains('loader'));
       container.setAttribute('aria-busy', String(!hasItems));
@@ -1271,6 +1317,23 @@
         card.querySelectorAll('div, span, p').forEach((el) => {
           if (el.children.length <= 1 && /^допущено\s+до/i.test((el.textContent || '').trim())) {
             el.classList.add('du-admitted-badge');
+          }
+        });
+
+        card.querySelectorAll('button, a.btn, .btn, .agreed-block a').forEach((btn) => {
+          if (btn.closest('.badges, .chart-point')) return;
+          const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!t || t.length > 48) return;
+          let kind = '';
+          if (/^погод/i.test(t) || btn.matches('.btn-success, .agree-btn, [class*="agree"]:not([class*="disagree"]):not(.agreed):not(.agreed-block)')) {
+            kind = 'agree';
+          } else if (/йду\s+на\s+(залік|екзамен|іспит)|не\s+погод|відмов|перескла/i.test(t) || btn.matches('.btn-danger, .disagree-btn, [class*="disagree"], [class*="reject"]')) {
+            kind = 'exam';
+          }
+          if (!kind) return;
+          btn.classList.add('du-session-action', `du-session-action--${kind}`);
+          if (btn.parentElement && btn.parentElement !== card) {
+            btn.parentElement.classList.add('du-session-actions');
           }
         });
 

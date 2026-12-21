@@ -969,6 +969,12 @@
       if ('fontScale' in patch) uiPrefs.fontScale = sanitized.fontScale;
 
       if (debounce) {
+        if ('fxSpeed' in patch) {
+          document.documentElement.setAttribute('data-du-fx-speed', String(sanitized.fxSpeed ?? 1));
+        }
+        if ('fxDensity' in patch) {
+          document.documentElement.setAttribute('data-du-fx-density', String(sanitized.fxDensity ?? 100));
+        }
         P.applyPreview({ ...prefs, customTheme: sanitized, uiPrefs });
         fxEngine.sync();
         clearTimeout(saveDebounceTimer);
