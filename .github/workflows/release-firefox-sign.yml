@@ -1,15 +1,10 @@
 name: Sign & Publish Firefox XPI (Unlisted AMO)
 
 on:
-  push:
-    tags:
-      - 'v*'
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach signed XPI to (e.g. v1.3.3)'
+        description: 'Release tag to attach signed XPI to (e.g. v1.3.4)'
         required: false
         default: ''
 
