@@ -1318,14 +1318,27 @@
         });
 
         card.querySelectorAll('div, span, p').forEach((el) => {
-          if (el.children.length <= 1 && /^допущено\s+до/i.test((el.textContent || '').trim())) {
+          if (el.closest('.modal, .teacher-modal, .teachers-modal, [class*="modal"], [class*="popup"]')) return;
+          const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (el.children.length <= 1 && /^допущено\s+до/i.test(txt)) {
             el.classList.add('du-admitted-badge');
+          } else if (el.children.length <= 2 && /буде\s+складатися\s+(залік|екзамен|іспит)|не\s+погоджено/i.test(txt) && txt.length < 64 && !el.closest('.badges, .upper')) {
+            el.classList.add('du-disagreed');
           }
         });
 
-        card.querySelectorAll('button, a.btn, .btn, .agreed-block a').forEach((btn) => {
-          if (btn.closest('.badges, .chart-point')) return;
+        card.querySelectorAll('button, a.btn, .btn, .agreed-block a, .agreed a, .agreed button, .du-disagreed a, .du-disagreed button').forEach((btn) => {
+          if (btn.closest('.badges, .chart-point, .modal, .teacher-modal, .teachers-modal, [class*="modal"], [class*="popup"]')) return;
           const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+          if (
+            /^[xх×✕✖]$/i.test(t) ||
+            btn.closest('.agreed, .du-disagreed') ||
+            btn.matches('.close, .btn-close, [class*="cancel"], [class*="remove"], [class*="delete"]')
+          ) {
+            btn.classList.add('du-agreed-cancel');
+            btn.classList.remove('du-session-action', 'du-session-action--agree', 'du-session-action--exam');
+            return;
+          }
           if (!t || t.length > 48) return;
           let kind = '';
           if (/^погод/i.test(t) || btn.matches('.btn-success, .agree-btn, [class*="agree"]:not([class*="disagree"]):not(.agreed):not(.agreed-block)')) {
@@ -1482,6 +1495,108 @@
     };
 
     syncPoints();
+    if (!container.dataset.duTeachersBound) {
+      container.dataset.duTeachersBound = 'true';
+      let activeTrigger = null;
+
+      const closeTeachersPopover = () => {
+        const pop = document.getElementById('du-teachers-popover');
+        if (pop) pop.remove();
+        activeTrigger = null;
+      };
+
+      const extractTeachers = (card) => {
+        const modal = card?.querySelector('.teacher-modal, .teachers-modal, .modal, [class*="modal"]');
+        if (!modal) return [];
+        const nodes = modal.querySelectorAll('li, p, .teacher-item');
+        const rawList = nodes.length
+          ? [...nodes].map((n) => (n.textContent || '').trim())
+          : (modal.textContent || '').split(/\r?\n/).map((s) => s.trim());
+        const out = [];
+        for (const raw of rawList) {
+          const cleaned = raw.replace(/^[-•\u2013\s]+/, '').trim();
+          if (!cleaned || cleaned.length < 3) continue;
+          if (/^(список\s+викладачів|викладачі|закрити|close|×|x)$/i.test(cleaned)) continue;
+          if (!out.includes(cleaned)) out.push(cleaned);
+        }
+        return out;
+      };
+
+      container.addEventListener('click', (e) => {
+        const trigger = e.target?.closest?.('.show-more');
+        if (!trigger) return;
+        const card = trigger.closest('.point-item');
+        const names = extractTeachers(card);
+        if (!names.length) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+        if (activeTrigger === trigger && document.getElementById('du-teachers-popover')) {
+          closeTeachersPopover();
+          return;
+        }
+        closeTeachersPopover();
+        activeTrigger = trigger;
+
+        const pop = document.createElement('div');
+        pop.id = 'du-teachers-popover';
+        pop.className = 'du-teachers-popover';
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-label', 'Список викладачів');
+
+        const headEl = document.createElement('div');
+        headEl.className = 'du-teachers-popover__head';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'du-teachers-popover__title';
+        titleEl.textContent = `Викладачі (${names.length})`;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'du-teachers-popover__close';
+        closeBtn.setAttribute('aria-label', 'Закрити');
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', closeTeachersPopover);
+        headEl.append(titleEl, closeBtn);
+
+        const listEl = document.createElement('ul');
+        listEl.className = 'du-teachers-popover__list';
+        names.forEach((name) => {
+          const li = document.createElement('li');
+          li.textContent = name;
+          listEl.appendChild(li);
+        });
+
+        pop.append(headEl, listEl);
+        document.body.appendChild(pop);
+
+        const rect = trigger.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const pad = 12;
+        let left = rect.left;
+        if (left + popRect.width > window.innerWidth - pad) {
+          left = Math.max(pad, window.innerWidth - popRect.width - pad);
+        }
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - pad) {
+          top = Math.max(pad, rect.top - popRect.height - 8);
+        }
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }, true);
+
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('du-teachers-popover');
+        if (!pop) return;
+        if (pop.contains(e.target) || (activeTrigger && activeTrigger.contains(e.target))) return;
+        closeTeachersPopover();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeTeachersPopover();
+      });
+      window.addEventListener('scroll', closeTeachersPopover, { passive: true });
+      window.addEventListener('resize', closeTeachersPopover, { passive: true });
+    }
     if (!sessionObserver) {
       sessionObserver = new MutationObserver(syncPoints);
       sessionObserver.observe(container, { childList: true });

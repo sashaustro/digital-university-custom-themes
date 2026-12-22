@@ -1150,7 +1150,7 @@ html[data-du-enabled="true"] .modal :is(.modal-body, .modal-content) :is(
 
 html[data-du-enabled="true"] .teacher-modal,
 html[data-du-enabled="true"] .teachers-modal,
-html[data-du-enabled="true"] .point-item [class*="modal"],
+html[data-du-enabled="true"] .point-item .modal-content,
 html[data-du-enabled="true"] .point-item [class*="popup"],
 html[data-du-enabled="true"] .dropdown-menu,
 html[data-du-enabled="true"] .popover {
@@ -1159,6 +1159,18 @@ html[data-du-enabled="true"] .popover {
   border-radius: var(--du-radius-panel) !important;
   color: var(--du-ink) !important;
   box-shadow: var(--du-shadow-popover) !important;
+}
+
+html[data-du-enabled="true"] .point-item .modal-content,
+html[data-du-enabled="true"] .point-item .teacher-modal,
+html[data-du-enabled="true"] .point-item .teachers-modal {
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+}
+
+html[data-du-enabled="true"] .point-item .modal-body {
+  max-height: 60vh !important;
+  overflow-y: auto !important;
 }
 
 html[data-du-enabled="true"] :is(.teacher-modal, .teachers-modal, .point-item [class*="modal"], .point-item [class*="popup"]) * {

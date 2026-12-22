@@ -1560,6 +1560,16 @@ html[data-du-enabled="true"] .point-item:hover {
   transform: translateY(-1px);
 }
 
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item:has([class*="modal"]),
+html[data-du-enabled="true"] .point-item:has([class*="modal"]) {
+  overflow: visible !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .point-item:has([class*="modal"]):hover,
+html[data-du-enabled="true"] .point-item:has([class*="modal"]):hover {
+  transform: none !important;
+}
+
 /* Session List View mode: balanced 3-column grid tiles, full height per row with zero bottom gaps */
 html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item,
 html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item {
@@ -1706,8 +1716,8 @@ html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item .
   border-top: none !important;
 }
 
-html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action),
-html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action) {
+html[data-du-enabled="true"] .session-block #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) > :is(button, a.btn, .btn, .du-session-action):not(.du-agreed-cancel),
+html[data-du-enabled="true"] #pointsContainer[data-du-view="list"] .point-item :is(.agreed-block, .du-session-actions) > :is(button, a.btn, .btn, .du-session-action):not(.du-agreed-cancel) {
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
@@ -1817,6 +1827,95 @@ html[data-du-enabled="true"] .session-block #pointsContainer .show-more {
   font-size: var(--du-text-xs) !important;
   font-weight: 600 !important;
   align-self: flex-start !important;
+  cursor: pointer !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover {
+  position: fixed !important;
+  z-index: 10060 !important;
+  min-width: 250px !important;
+  max-width: min(360px, calc(100vw - 24px)) !important;
+  padding: 12px 14px !important;
+  border-radius: var(--du-radius-panel) !important;
+  border: 1px solid var(--du-border-control) !important;
+  background: var(--du-surface-solid) !important;
+  color: var(--du-ink) !important;
+  box-shadow: var(--du-shadow-float) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid var(--du-border) !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__title {
+  color: var(--du-blue) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 700 !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--du-border) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink-secondary) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__close:hover {
+  border-color: var(--du-red) !important;
+  background: var(--du-red-soft) !important;
+  color: var(--du-red-ink) !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-height: 260px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__list li {
+  position: relative !important;
+  padding: 4px 8px 4px 16px !important;
+  border-radius: var(--du-radius-tag) !important;
+  background: var(--du-surface-subtle) !important;
+  color: var(--du-ink) !important;
+  font-size: var(--du-text-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+html[data-du-enabled="true"] .du-teachers-popover__list li::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 7px !important;
+  top: 50% !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: var(--du-blue) !important;
+  transform: translateY(-50%) !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer :is(.edu-component, .is-selective, .agreed, .date-control, .date-block, .form-control-span, .bg-mandarine),
@@ -1872,7 +1971,7 @@ html[data-du-enabled="true"] .point-item .du-session-actions {
   border-top: none !important;
 }
 
-html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) :is(button, a.btn, .btn, .du-session-action),
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, .du-session-actions) > :is(button, a.btn, .btn, .du-session-action):not(.du-agreed-cancel),
 html[data-du-enabled="true"] .point-item .du-session-action {
   flex: 1 1 0 !important;
   display: inline-flex !important;
@@ -1928,10 +2027,94 @@ html[data-du-enabled="true"] .session-block #pointsContainer :is(.agreed-block, 
 
 html[data-du-enabled="true"] .session-block #pointsContainer .agreed,
 html[data-du-enabled="true"] .point-item .agreed {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
   align-self: flex-start !important;
+  min-height: 32px !important;
+  padding: 5px 8px 5px 12px !important;
+  border-radius: var(--du-radius-control) !important;
   background: var(--du-green-soft) !important;
   color: var(--du-green-ink) !important;
-  border: 1px solid color-mix(in srgb, var(--du-green) 40%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--du-green) 42%, transparent) !important;
+  line-height: 1.2 !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .du-disagreed,
+html[data-du-enabled="true"] .point-item .du-disagreed,
+html[data-du-enabled="true"] .session-block #pointsContainer .disagreed,
+html[data-du-enabled="true"] .session-block #pointsContainer .not-agreed {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  align-self: flex-start !important;
+  width: auto !important;
+  min-height: 32px !important;
+  padding: 5px 8px 5px 12px !important;
+  border-radius: var(--du-radius-control) !important;
+  background: color-mix(in srgb, var(--du-red) 16%, var(--du-surface-solid)) !important;
+  color: var(--du-red-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--du-red) 52%, transparent) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block:has(.agreed),
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block:has(.du-disagreed),
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block:has(.disagreed) {
+  align-items: center !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"] .point-item .agreed :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"] .point-item :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed-block:has(.agreed) > :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"] .point-item .du-agreed-cancel {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  max-width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--du-red) 30%, var(--du-surface-solid)) !important;
+  border: 1px solid var(--du-red) !important;
+  color: var(--du-red-ink) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--du-red) 28%, transparent) !important;
+  cursor: pointer !important;
+  transition: background-color var(--du-dur-fast) ease, border-color var(--du-dur-fast) ease, color var(--du-dur-fast) ease !important;
+}
+
+html[data-du-enabled="true"][data-du-theme="dark"] .session-block #pointsContainer .agreed :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"][data-du-theme="dark"] .point-item .agreed :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"][data-du-theme="dark"] .session-block #pointsContainer :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"][data-du-theme="dark"] .point-item :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]),
+html[data-du-enabled="true"][data-du-theme="dark"] .point-item .du-agreed-cancel {
+  background: color-mix(in srgb, var(--du-red) 42%, var(--du-surface-solid)) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-du-enabled="true"] .session-block #pointsContainer .agreed :is(button, a, .btn, [role="button"]):hover,
+html[data-du-enabled="true"] .point-item .agreed :is(button, a, .btn, [role="button"]):hover,
+html[data-du-enabled="true"] .session-block #pointsContainer :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]):hover,
+html[data-du-enabled="true"] .point-item :is(.du-disagreed, .disagreed, .not-agreed) :is(button, a, .btn, [role="button"]):hover,
+html[data-du-enabled="true"] .point-item .du-agreed-cancel:hover {
+  background: var(--du-red) !important;
+  border-color: var(--du-red) !important;
+  color: #FFFFFF !important;
 }
 
 html[data-du-enabled="true"] .session-block #pointsContainer :is(.date-control, .date-block),

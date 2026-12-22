@@ -348,7 +348,7 @@ html[data-du-enabled="true"][data-du-glass="true"] :is(
   .du-reserve-card,
   .du-gpa-bar,
   .du-plan-tools,
-  .point-item,
+  .point-item:not(:has([class*="modal"])),
   #schedule .nav-container,
   #schedule .schedule-wrapper,
   #schedule .pair-card,
